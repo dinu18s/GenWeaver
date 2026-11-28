@@ -424,7 +424,11 @@
                 <i class="fa-solid fa-hand-fist text-brand-400"></i>
                 <span>"Grip Strength" Health Meter</span>
               </label>
-              <div class="flex items-center space-x-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div id="hairpinBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase tracking-wide flex items-center space-x-1">
+                  <i class="fa-solid fa-dna text-emerald-400 text-[9px]"></i>
+                  <span id="hairpinBadgeText">Clean Shape (No Hairpin)</span>
+                </div>
                 <div id="patternRepeatBadge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase tracking-wide flex items-center space-x-1">
                   <i class="fa-solid fa-repeat text-amber-400 text-[9px]"></i>
                   <span id="patternRepeatBadgeText">Pattern Repeat Alert</span>
@@ -478,6 +482,12 @@
             <div id="patternRepeatAlert" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-start space-x-2 text-xs text-amber-300">
               <i class="fa-solid fa-repeat text-amber-400 mt-0.5"></i>
               <div id="patternRepeatAlertText" class="text-[11px] leading-relaxed"></div>
+            </div>
+
+            <!-- Feature 2: Self-Folding / Hairpin Trap Alert -->
+            <div id="hairpinAlert" class="hidden p-2.5 rounded-lg bg-purple-500/10 border border-purple-500/30 flex items-start space-x-2 text-xs text-purple-200">
+              <i class="fa-solid fa-code-merge text-purple-400 mt-0.5"></i>
+              <div id="hairpinAlertText" class="text-[11px] leading-relaxed"></div>
             </div>
           </div>
 
@@ -802,7 +812,8 @@
               max="6" 
               value="3" 
               class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500 mt-2"
-              oninput="document.getElementById('mismatchValBadge').textContent = this.value + ' mm'; if (typeof updateParameterDiffStrip === 'function') updateParameterDiffStrip();"
+              oninput="document.getElementById('mismatchValBadge').textContent = this.value + ' mm'; if (typeof updateParameterDiffStrip === 'function') updateParameterDiffStrip();
+    if (typeof updateTypoResiliencePreview === 'function') updateTypoResiliencePreview();"
             />
             <div class="flex justify-between text-[10px] text-slate-500 px-1 mt-1">
               <span>0 (Exact)</span>
@@ -944,6 +955,30 @@
                 <i class="fa-solid fa-layer-group text-dna-cyan"></i>
                 <span>Multi-Region</span>
               </button>
+
+              <!-- Feature 1 Button: Auto-Discover Keys in FASTA -->
+              <button 
+                type="button" 
+                onclick="toggleDiscoverKeysCard()" 
+                id="discoverKeysBtn"
+                class="px-2.5 py-1 text-xs rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition flex items-center space-x-1 font-semibold shadow-sm shadow-emerald-500/10"
+                title="Scan reference DNA to auto-discover the top 5 cleanest 20-letter CRISPR target keys"
+              >
+                <i class="fa-solid fa-compass text-emerald-400"></i>
+                <span>Find Candidate Keys</span>
+              </button>
+
+              <!-- Feature 4 Button: Sequence Mutation Stress-Test -->
+              <button 
+                type="button" 
+                onclick="simulateRandomPointMutation()" 
+                id="randomMutationBtn"
+                class="px-2.5 py-1 text-xs rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 transition flex items-center space-x-1 font-semibold shadow-sm shadow-purple-500/10"
+                title="Introduce 1 random point mutation into the FASTA DNA to stress-test target fit"
+              >
+                <i class="fa-solid fa-shuffle text-purple-400"></i>
+                <span>Stress-Test Mutation</span>
+              </button>
             </div>
           </div>
 
@@ -1001,6 +1036,52 @@
             </div>
           </div>
 
+          <!-- Feature 1 Card: Auto-Discovered Candidate Keys Panel -->
+          <div id="discoverKeysCard" class="hidden p-3.5 rounded-2xl bg-slate-950/90 border border-emerald-500/40 space-y-3 transition-all shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-compass text-emerald-400"></i>
+                <span class="text-xs font-bold text-white uppercase tracking-wider">Auto-Discovered Target Keys in Reference DNA</span>
+                <span id="discoverKeysFoundBadge" class="px-2 py-0.2 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">Top 5 Cleanest</span>
+              </div>
+              <button type="button" onclick="toggleDiscoverKeysCard(false)" class="text-slate-400 hover:text-white text-xs transition">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Scanned the reference sequence for valid 20-letter keys sitting right next to an active PAM clasp. Filtered by optimal GC content (40–60%) and absence of poly-T/G runs:
+            </p>
+
+            <div id="discoverKeysList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <!-- Dynamically populated top 5 candidate keys -->
+            </div>
+          </div>
+
+          <!-- Feature 4 Banner: Mutation Stress-Test Impact Banner -->
+          <div id="mutationStressBanner" class="hidden p-3 rounded-xl bg-purple-500/10 border border-purple-500/40 text-xs text-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-md">
+            <div class="flex items-start space-x-2.5">
+              <i class="fa-solid fa-shuffle text-purple-400 mt-0.5 text-sm shrink-0"></i>
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="font-bold text-white uppercase text-[11px] tracking-wider">Point Mutation Applied:</span>
+                  <span id="mutationDetailTag" class="px-2 py-0.2 rounded font-mono text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold">bp 248: G &rarr; A</span>
+                </div>
+                <p id="mutationImpactText" class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
+                  Target lock was disrupted by this mutation.
+                </p>
+              </div>
+            </div>
+            <button 
+              type="button" 
+              onclick="undoRandomPointMutation()" 
+              class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-purple-300 hover:text-white border border-purple-500/30 transition flex items-center space-x-1 shrink-0 self-end sm:self-auto"
+            >
+              <i class="fa-solid fa-rotate-left text-[10px]"></i>
+              <span>Undo Mutation</span>
+            </button>
+          </div>
+
           <textarea 
             id="targetFasta" 
             rows="5"
@@ -1048,7 +1129,69 @@
           </div>
         </div>
 
-                <!-- Feature 2: Live "What Changed" Parameter Diff Strip -->
+                        <!-- Feature 4: "Run Note" Tag Input -->
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1.5 shadow-md">
+          <div class="flex items-center justify-between">
+            <label for="runNoteInput" class="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
+              <i class="fa-solid fa-tag text-brand-400 text-xs"></i>
+              <span>Active Test Note (Optional)</span>
+            </label>
+            <span class="text-[10px] text-slate-500 font-mono">Carries into exported reports &amp; CSV</span>
+          </div>
+          <div class="relative">
+            <input 
+              type="text" 
+              id="runNoteInput" 
+              placeholder="e.g. Exon 1 knockout target, Testing off-target load, Patient A screen..." 
+              value=""
+              class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+              oninput="handleRunNoteInput(this.value)"
+            />
+          </div>
+        </div>
+
+        <!-- Feature 2: "Typo Resilience" Preview Before Execution -->
+        <div id="typoResilienceCard" class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5 transition-all shadow-md">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-shield-virus text-dna-cyan text-xs"></i>
+              <span class="text-xs font-bold text-white uppercase tracking-wider">Typo Resilience Pre-Flight Preview</span>
+            </div>
+            <div id="typoResilienceBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+              High Typo Resilience
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] text-slate-400 block font-semibold">1-nt Variations</span>
+                <span class="font-mono text-sm font-bold text-white">60 Permutations</span>
+              </div>
+              <span class="text-[10px] text-slate-500 font-mono">20 bp &times; 3</span>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] text-slate-400 block font-semibold">1-nt FASTA Neighbors</span>
+                <span id="typoNeighborCount" class="font-mono text-sm font-bold text-emerald-400">0 Matches</span>
+              </div>
+              <i class="fa-solid fa-dna text-slate-500 text-xs"></i>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] text-slate-400 block font-semibold">Pre-Flight Risk</span>
+                <span id="typoRiskLabel" class="font-semibold text-xs text-emerald-300">Clean Background</span>
+              </div>
+              <i id="typoRiskIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+            </div>
+          </div>
+
+          <p id="typoResilienceExplanation" class="text-[11px] text-slate-400 leading-relaxed">
+            Evaluating single-letter typo variations against Reference Genome...
+          </p>
+        </div>
+
+        <!-- Feature 2: Live "What Changed" Parameter Diff Strip -->
         <div id="parameterDiffStrip" class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-all shadow-md">
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="flex items-center space-x-1.5 text-slate-300 font-semibold">
@@ -1400,6 +1543,38 @@
         </div>
 
         <!-- 3 Plain-English Bullet Cards -->
+                <!-- Feature 4: Active Run Note Display Banner (if populated) -->
+        <div id="activeRunNoteBanner" class="hidden p-2.5 rounded-xl bg-brand-500/10 border border-brand-500/30 flex items-center space-x-2 text-xs text-brand-300 shadow-sm">
+          <i class="fa-solid fa-tag text-brand-400 text-xs"></i>
+          <span><strong>Active Run Note:</strong> <span id="activeRunNoteText" class="font-mono text-white"></span></span>
+        </div>
+
+        <!-- Feature 1: Uniqueness Check ("One-of-a-Kind" vs. "Repeated Spot") Banner -->
+        <div id="uniquenessCard" class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-md">
+          <div class="flex items-start space-x-3">
+            <div id="uniquenessIcon" class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/40 shrink-0 mt-0.5">
+              <i class="fa-solid fa-fingerprint"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-white text-xs uppercase tracking-wider">Uniqueness Check:</span>
+                <span id="uniquenessBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                  One-of-a-Kind (1 Lock)
+                </span>
+              </div>
+              <p id="uniquenessExplanation" class="text-slate-300 text-[11px] leading-relaxed mt-1">
+                Calculating locus uniqueness across reference genome...
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3 shrink-0 self-end sm:self-auto text-[11px] font-mono">
+            <div class="text-right">
+              <span class="text-slate-400 text-[10px] block uppercase">Exact Occurrences</span>
+              <span id="uniquenessCountText" class="text-emerald-400 font-bold text-sm">1 Locus</span>
+            </div>
+          </div>
+        </div>
+
         <div id="summaryCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <!-- Card 1: Target Match Status -->
           <div class="p-3 bg-slate-950/70 rounded-xl border border-slate-800 flex items-start space-x-2.5">
@@ -1717,6 +1892,74 @@
           </div>
         </div>
 
+        <!-- Feature 3: Mismatch Bucket Filter Chips -->
+        <div id="mismatchBucketStrip" class="px-4 py-2.5 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center space-x-2">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+              <i class="fa-solid fa-filter text-brand-400 text-[10px]"></i>
+              <span>Mismatch Buckets:</span>
+            </span>
+            <div id="mismatchChipsList" class="flex flex-wrap items-center gap-1.5 select-none">
+              <button 
+                type="button" 
+                onclick="filterByMismatchBucket('all')" 
+                id="mmChip_all" 
+                class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition border bg-brand-500/20 text-brand-300 border-brand-500/50 shadow-sm shadow-brand-500/10"
+              >
+                <span>All Hits</span> <span id="mmChipCount_all" class="text-[10px] ml-1 px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">0</span>
+              </button>
+              <button 
+                type="button" 
+                onclick="filterByMismatchBucket('0')" 
+                id="mmChip_0" 
+                class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition border bg-slate-900 hover:bg-slate-800 text-emerald-400 border-slate-800 hover:border-emerald-500/40"
+              >
+                <span>0 MM (Exact)</span> <span id="mmChipCount_0" class="text-[10px] ml-1 px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">0</span>
+              </button>
+              <button 
+                type="button" 
+                onclick="filterByMismatchBucket('1')" 
+                id="mmChip_1" 
+                class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition border bg-slate-900 hover:bg-slate-800 text-dna-cyan border-slate-800 hover:border-dna-cyan/40"
+              >
+                <span>1 MM</span> <span id="mmChipCount_1" class="text-[10px] ml-1 px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">0</span>
+              </button>
+              <button 
+                type="button" 
+                onclick="filterByMismatchBucket('2')" 
+                id="mmChip_2" 
+                class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition border bg-slate-900 hover:bg-slate-800 text-amber-400 border-slate-800 hover:border-amber-500/40"
+              >
+                <span>2 MM</span> <span id="mmChipCount_2" class="text-[10px] ml-1 px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">0</span>
+              </button>
+              <button 
+                type="button" 
+                onclick="filterByMismatchBucket('3+')" 
+                id="mmChip_3plus" 
+                class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition border bg-slate-900 hover:bg-slate-800 text-rose-400 border-slate-800 hover:border-rose-500/40"
+              >
+                <span>3+ MM</span> <span id="mmChipCount_3plus" class="text-[10px] ml-1 px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">0</span>
+              </button>
+            </div>
+          </div>
+
+          <span id="activeBucketHint" class="text-[11px] text-slate-400 italic">Showing all mismatch counts</span>
+        </div>
+
+        <!-- Feature 3: Exact PAM Ending Breakdown Strip -->
+        <div id="pamEndingStrip" class="px-4 py-2 bg-slate-950/80 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center space-x-2">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+              <i class="fa-solid fa-tags text-purple-400 text-[10px]"></i>
+              <span>Exact PAM Endings:</span>
+            </span>
+            <div id="pamEndingChipsList" class="flex flex-wrap items-center gap-1.5 select-none">
+              <!-- Dynamically populated tags e.g. All, AGG, TGG, CGG, GGG -->
+            </div>
+          </div>
+          <span id="activePamEndingHint" class="text-[11px] text-slate-400 italic">Showing all PAM clasps</span>
+        </div>
+
         <!-- Table Data -->
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
@@ -1883,6 +2126,7 @@
         <div>
           <span class="text-slate-400 text-[11px] block">Target Locus</span>
           <span id="rptLocus" class="font-bold text-slate-200 truncate block mt-0.5">chr19_locus</span>
+          <span id="rptTestNote" class="text-xs text-brand-300 block font-mono mt-0.5 hidden"></span>
         </div>
       </div>
 
@@ -2510,6 +2754,11 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       if (typeof checkForDirtyInput === 'function') {
         checkForDirtyInput(el.value);
       }
+
+      // Feature 2: Live Update Typo Resilience Preview
+      if (typeof updateTypoResiliencePreview === 'function') {
+        updateTypoResiliencePreview();
+      }
     }
 
     // ------------------------------------------------------------------------
@@ -2919,6 +3168,15 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       const fasta = document.getElementById('targetFasta').value;
       const firstLine = fasta.split('\n')[0] || ">chr19_reference";
       document.getElementById('rptLocus').textContent = firstLine.replace('>', '').trim().substring(0, 30);
+      const rptNoteEl = document.getElementById('rptTestNote');
+      if (rptNoteEl) {
+        if (currentRunNote) {
+          rptNoteEl.textContent = `Test Note: ${currentRunNote}`;
+          rptNoteEl.classList.remove('hidden');
+        } else {
+          rptNoteEl.classList.add('hidden');
+        }
+      }
 
       const exact = cachedHits.filter(h => h.mismatches === 0).length;
       const high = cachedHits.filter(h => h.cleavage_tier === "High" && h.mismatches > 0).length;
@@ -3452,6 +3710,47 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
     }
 
     function updateSummaryBanner() {
+
+      // Feature 1: Update Uniqueness Check ("One-of-a-Kind" vs. "Repeated Spot")
+      const uniqBadge = document.getElementById('uniquenessBadge');
+      const uniqIcon = document.getElementById('uniquenessIcon');
+      const uniqText = document.getElementById('uniquenessExplanation');
+      const uniqCount = document.getElementById('uniquenessCountText');
+
+      if (uniqBadge && uniqText && uniqCount) {
+        if (exactHits.length === 1) {
+          uniqBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+          uniqBadge.textContent = "One-of-a-Kind (1 Lock)";
+          if (uniqIcon) {
+            uniqIcon.className = "w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm border border-emerald-500/40 shrink-0 mt-0.5";
+            uniqIcon.innerHTML = '<i class="fa-solid fa-fingerprint"></i>';
+          }
+          uniqCount.textContent = "1 Unique Spot";
+          uniqCount.className = "text-emerald-400 font-bold text-sm";
+          uniqText.innerHTML = '<strong>One-of-a-Kind Lock:</strong> This 20-letter sequence appears exactly once in the Reference Genome with a canonical PAM clasp. Unlike repeated DNA, a unique lock directs Cas9 cleavage strictly to a single genomic locus, avoiding multi-site chromosomal fragmentation, segmental deletions, or translocations.';
+        } else if (exactHits.length > 1) {
+          uniqBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse";
+          uniqBadge.textContent = `Repeated Spot (${exactHits.length} Identical Copies)`;
+          if (uniqIcon) {
+            uniqIcon.className = "w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-sm border border-rose-500/40 shrink-0 mt-0.5";
+            uniqIcon.innerHTML = '<i class="fa-solid fa-copy"></i>';
+          }
+          uniqCount.textContent = `${exactHits.length} Multi-Copies`;
+          uniqCount.className = "text-rose-400 font-bold text-sm";
+          uniqText.innerHTML = `<strong>⚠️ Repeated Spot Hazard:</strong> This exact 20-letter sequence repeats <strong>${exactHits.length} times</strong> across your genome! When Cas9 cuts identical repeated spots simultaneously, DNA repair systems struggle with multiple double-strand breaks, routinely inducing catastrophic segmental dropouts, large-scale inversions, or chromosomal translocations.`;
+        } else {
+          uniqBadge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700";
+          uniqBadge.textContent = "Zero Exact Copies (No Fit)";
+          if (uniqIcon) {
+            uniqIcon.className = "w-8 h-8 rounded-lg bg-slate-800 text-slate-400 flex items-center justify-center text-sm border border-slate-700 shrink-0 mt-0.5";
+            uniqIcon.innerHTML = '<i class="fa-solid fa-ban"></i>';
+          }
+          uniqCount.textContent = "0 Copies";
+          uniqCount.className = "text-slate-400 font-bold text-sm";
+          uniqText.innerHTML = '<strong>No Exact Lock Found:</strong> The 20-letter sequence has 0 exact matches in this reference genome. All detected hits are imperfect look-alikes with 1 or more mismatches.';
+        }
+      }
+
       const total = cachedHits.length;
       const exactHits = cachedHits.filter(h => h.mismatches === 0);
       const highHits = cachedHits.filter(h => h.cleavage_tier === "High" && h.mismatches > 0);
@@ -3604,6 +3903,9 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
     }
 
     function renderResults(data) {
+      if (typeof updateMismatchChipCounts === 'function') updateMismatchChipCounts(cachedHits);
+      if (typeof updateActiveRunNoteDisplay === 'function') updateActiveRunNoteDisplay();
+      if (typeof updatePamEndingBreakdown === 'function') updatePamEndingBreakdown(cachedHits);
       document.getElementById('resultsSection').classList.remove('hidden');
 
       const highCount = cachedHits.filter(h => h.cleavage_tier === "High").length;
@@ -4093,7 +4395,23 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       const tier = document.getElementById('filterTier').value;
       let filtered = cachedHits;
       if (tier) {
-        filtered = cachedHits.filter(h => h.cleavage_tier === tier);
+        filtered = filtered.filter(h => h.cleavage_tier === tier);
+      }
+
+      // Feature 3: Apply Mismatch Bucket Filter Chip
+      if (currentMismatchBucket === "0") {
+        filtered = filtered.filter(h => h.mismatches === 0);
+      } else if (currentMismatchBucket === "1") {
+        filtered = filtered.filter(h => h.mismatches === 1);
+      } else if (currentMismatchBucket === "2") {
+        filtered = filtered.filter(h => h.mismatches === 2);
+      } else if (currentMismatchBucket === "3+") {
+        filtered = filtered.filter(h => h.mismatches >= 3);
+      }
+
+      // Feature 3: Apply Exact PAM Ending Filter
+      if (currentPamEndingFilter !== "all") {
+        filtered = filtered.filter(h => h.pam_sequence === currentPamEndingFilter);
       }
       renderResults({
         hits: filtered,
@@ -4120,9 +4438,9 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
         const blob = new Blob([JSON.stringify(cachedHits, null, 2)], { type: 'application/json' });
         downloadFile(blob, `geneweaver_hits_${currentJobId}.json`);
       } else if (format === 'csv') {
-        const headers = ["Target", "Start", "End", "Strand", "Sequence", "PAM", "Mismatches", "MIT_Score", "CFD_Score", "Tier"];
+        const headers = ["Target", "Start", "End", "Strand", "Sequence", "PAM", "Mismatches", "MIT_Score", "CFD_Score", "Tier", "Test_Note"];
         const rows = cachedHits.map(h => [
-          h.target_name, h.start_pos, h.end_pos, h.strand, h.sequence, h.pam_sequence, h.mismatches, h.mit_score, h.cfd_score, h.cleavage_tier
+          h.target_name, h.start_pos, h.end_pos, h.strand, h.sequence, h.pam_sequence, h.mismatches, h.mit_score, h.cfd_score, h.cleavage_tier, (currentRunNote || "")
         ]);
         const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
         const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -4290,6 +4608,32 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       } else {
         if (patternBadge) patternBadge.classList.add('hidden');
         if (patternAlert) patternAlert.classList.add('hidden');
+      }
+
+      // Feature 2: Check for Self-Folding / Hairpin Traps
+      const hpInfo = evaluateHairpinTrap(cleanSeq);
+      const hpBadge = document.getElementById('hairpinBadge');
+      const hpBadgeText = document.getElementById('hairpinBadgeText');
+      const hpAlert = document.getElementById('hairpinAlert');
+      const hpAlertText = document.getElementById('hairpinAlertText');
+
+      if (hpInfo && hpInfo.hasHairpin) {
+        if (hpBadge) {
+          hpBadge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 uppercase tracking-wide flex items-center space-x-1";
+          if (hpBadgeText) hpBadgeText.textContent = `Hairpin Trap (${hpInfo.stemLen} bp stem)`;
+        }
+        if (hpAlert) {
+          hpAlert.classList.remove('hidden');
+          if (hpAlertText) {
+            hpAlertText.innerHTML = `<strong>⚠️ Self-Folding / Hairpin Trap (${hpInfo.stemLen} bp stem):</strong> Stem <strong>${hpInfo.stem1}</strong> (pos ${hpInfo.pos1}) self-anneals with <strong>${hpInfo.stem2}</strong> (pos ${hpInfo.pos2}) across a ${hpInfo.loopLen}-nt loop! Internal folding impedes Cas9 loading and weakens target searching.`;
+          }
+        }
+      } else {
+        if (hpBadge) {
+          hpBadge.className = "px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase tracking-wide flex items-center space-x-1";
+          if (hpBadgeText) hpBadgeText.textContent = "Clean Shape (No Hairpin)";
+        }
+        if (hpAlert) hpAlert.classList.add('hidden');
       }
 
       // Check for homopolymer / repeated tract warnings
@@ -5932,7 +6276,7 @@ ATATATATATATATATATATATATATATATATATATATATGCGCGCGCGCGCGCGCGCGC`;
 
 ---
 
-## 🎯 Target Protospacer Configuration
+${currentRunNote ? `- **Active Test Note / Objective:** \`${currentRunNote}\`\n` : ''}## 🎯 Target Protospacer Configuration
 - **20-nt Guide RNA (Target Key):** \`${guideSeq}\`
 - **PAM Motif (Clasp):** \`${pamMotif}\`
 - **Mismatch Tolerance:** \`${mmThreshold} mm\` (Max Allowed)
@@ -6605,6 +6949,518 @@ ${cachedHits.length > 10 ? `*... and ${cachedHits.length - 10} additional hit(s)
       handleGrnaInput(input);
       showToast(`Cleaned to 20-nt: stripped numbers, spaces & line breaks! (${cleaned})`);
       submitAlignmentJob();
+    }
+
+  
+
+    // ========================================================================
+    // FEATURE 4: "RUN NOTE" TAG INPUT LOGIC
+    // ========================================================================
+    let currentRunNote = "";
+
+    function handleRunNoteInput(val) {
+      currentRunNote = (val || "").trim();
+      updateActiveRunNoteDisplay();
+    }
+
+    function updateActiveRunNoteDisplay() {
+      const banner = document.getElementById('activeRunNoteBanner');
+      const text = document.getElementById('activeRunNoteText');
+      if (banner && text) {
+        if (currentRunNote) {
+          banner.classList.remove('hidden');
+          text.textContent = currentRunNote;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }
+
+    // ========================================================================
+    // FEATURE 2: "TYPO RESILIENCE" PRE-FLIGHT PREVIEW LOGIC
+    // ========================================================================
+    function updateTypoResiliencePreview() {
+      const card = document.getElementById('typoResilienceCard');
+      const badge = document.getElementById('typoResilienceBadge');
+      const countEl = document.getElementById('typoNeighborCount');
+      const labelEl = document.getElementById('typoRiskLabel');
+      const iconEl = document.getElementById('typoRiskIcon');
+      const expEl = document.getElementById('typoResilienceExplanation');
+
+      if (!card || !badge) return;
+
+      const guide = (document.getElementById('grnaInput')?.value || '').trim().toUpperCase();
+      if (guide.length !== 20 || /[^ACGT]/.test(guide)) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700";
+        badge.textContent = "Awaiting Valid 20-nt Key";
+        if (countEl) countEl.textContent = "--";
+        if (labelEl) labelEl.textContent = "Incomplete Key";
+        if (iconEl) iconEl.className = "fa-solid fa-minus text-slate-500 text-sm";
+        if (expEl) expEl.textContent = "Enter a valid 20-letter sequence to calculate single-letter typo resilience.";
+        return;
+      }
+
+      // Generate all 60 1-nt variants
+      const variants = [];
+      const bases = ['A', 'C', 'G', 'T'];
+      for (let i = 0; i < 20; i++) {
+        const orig = guide[i];
+        for (const b of bases) {
+          if (b !== orig) {
+            variants.push(guide.substring(0, i) + b + guide.substring(i + 1));
+          }
+        }
+      }
+
+      // Check occurrences in active reference genome
+      const fastaText = (document.getElementById('targetFasta')?.value || '').toUpperCase();
+      let neighborMatches = 0;
+      const matchedVariants = [];
+
+      variants.forEach(v => {
+        if (fastaText.includes(v)) {
+          neighborMatches++;
+          if (matchedVariants.length < 3) matchedVariants.push(v);
+        }
+      });
+
+      if (countEl) countEl.textContent = `${neighborMatches} Match${neighborMatches === 1 ? '' : 'es'}`;
+
+      if (neighborMatches === 0) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+        badge.textContent = "High Typo Resilience (Safe)";
+        if (labelEl) {
+          labelEl.textContent = "Zero Near-Misses";
+          labelEl.className = "font-semibold text-xs text-emerald-300";
+        }
+        if (iconEl) iconEl.className = "fa-solid fa-shield-check text-emerald-400 text-sm";
+        if (expEl) {
+          expEl.innerHTML = `
+            <strong class="text-emerald-400">High Typo Resilience:</strong> All 60 possible 1-letter variations are completely absent from this reference sequence. Even if DNA polymerase synthesis introduces a single-letter typo or a natural patient SNP occurs, no accidental near-miss locks exist to trap the guide RNA.
+          `;
+        }
+      } else if (neighborMatches <= 2) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40";
+        badge.textContent = `Moderate Typo Resilience (${neighborMatches} Neighbors)`;
+        if (labelEl) {
+          labelEl.textContent = "Tolerable Background";
+          labelEl.className = "font-semibold text-xs text-amber-300";
+        }
+        if (iconEl) iconEl.className = "fa-solid fa-triangle-exclamation text-amber-400 text-sm";
+        if (expEl) {
+          expEl.innerHTML = `
+            <strong class="text-amber-400">Moderate Typo Resilience:</strong> Found <strong>${neighborMatches} single-letter variation(s)</strong> existing in the reference sequence. While mostly robust, single-letter typos or SNPs at position(s) matching these loci could cross-react with off-target sites.
+          `;
+        }
+      } else {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse";
+        badge.textContent = `Low Typo Resilience (${neighborMatches} Fragile Spots!)`;
+        if (labelEl) {
+          labelEl.textContent = "Dense Homology Risk";
+          labelEl.className = "font-semibold text-xs text-rose-400";
+        }
+        if (iconEl) iconEl.className = "fa-solid fa-circle-exclamation text-rose-400 text-sm";
+        if (expEl) {
+          expEl.innerHTML = `
+            <strong class="text-rose-400">⚠️ Low Typo Resilience Warning:</strong> Detected <strong>${neighborMatches} single-letter variations</strong> present in the reference genome! The target key shares high homology with background DNA; a single typo, transcription slip, or natural SNP can easily convert this guide into a dangerous off-target cutter.
+          `;
+        }
+      }
+    }
+
+    // ========================================================================
+    // FEATURE 3: MISMATCH BUCKET FILTER CHIPS LOGIC
+    // ========================================================================
+    let currentMismatchBucket = "all";
+
+    function filterByMismatchBucket(bucket) {
+      currentMismatchBucket = bucket;
+
+      const chips = [
+        { id: 'mmChip_all', key: 'all' },
+        { id: 'mmChip_0', key: '0' },
+        { id: 'mmChip_1', key: '1' },
+        { id: 'mmChip_2', key: '2' },
+        { id: 'mmChip_3plus', key: '3+' }
+      ];
+
+      chips.forEach(c => {
+        const btn = document.getElementById(c.id);
+        if (!btn) return;
+        if (c.key === bucket) {
+          btn.className = "px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition border bg-brand-500/25 text-brand-300 border-brand-500/50 shadow-sm shadow-brand-500/10";
+        } else {
+          btn.className = "px-2.5 py-1 rounded-lg text-xs font-mono font-semibold transition border bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border-slate-800 hover:border-slate-700";
+        }
+      });
+
+      const hint = document.getElementById('activeBucketHint');
+      if (hint) {
+        if (bucket === 'all') hint.textContent = "Showing all mismatch counts";
+        else if (bucket === '0') hint.textContent = "Filtering strictly to 0 Mismatches (Exact on-target locks)";
+        else if (bucket === '1') hint.textContent = "Filtering strictly to 1 Mismatch off-target hits";
+        else if (bucket === '2') hint.textContent = "Filtering strictly to 2 Mismatches off-target hits";
+        else if (bucket === '3+') hint.textContent = "Filtering strictly to 3+ Mismatches off-target hits";
+      }
+
+      applySortAndFilters();
+    }
+
+    function updateMismatchChipCounts(hits) {
+      const allEl = document.getElementById('mmChipCount_all');
+      const c0El = document.getElementById('mmChipCount_0');
+      const c1El = document.getElementById('mmChipCount_1');
+      const c2El = document.getElementById('mmChipCount_2');
+      const c3El = document.getElementById('mmChipCount_3plus');
+
+      if (!allEl) return;
+
+      const count0 = hits.filter(h => h.mismatches === 0).length;
+      const count1 = hits.filter(h => h.mismatches === 1).length;
+      const count2 = hits.filter(h => h.mismatches === 2).length;
+      const count3 = hits.filter(h => h.mismatches >= 3).length;
+
+      allEl.textContent = hits.length;
+      if (c0El) c0El.textContent = count0;
+      if (c1El) c1El.textContent = count1;
+      if (c2El) c2El.textContent = count2;
+      if (c3El) c3El.textContent = count3;
+    }
+
+  
+
+    // ========================================================================
+    // FEATURE 2: SELF-FOLDING / HAIRPIN TRAP EVALUATOR
+    // ========================================================================
+    function evaluateHairpinTrap(seq) {
+      if (!seq || seq.length < 12) return { hasHairpin: false };
+      const comp = { 'A': 'T', 'T': 'A', 'C': 'G', 'G': 'C', 'U': 'A' };
+      const clean = seq.toUpperCase();
+
+      // Check for stems of length 5 and 4 with loop >= 3 bp
+      for (const k of [5, 4]) {
+        for (let i = 0; i <= clean.length - 2 * k; i++) {
+          const sub1 = clean.substring(i, i + k);
+          const rc1 = sub1.split('').reverse().map(b => comp[b] || 'N').join('');
+          for (let j = i + k + 3; j <= clean.length - k; j++) {
+            const sub2 = clean.substring(j, j + k);
+            if (sub2 === rc1) {
+              return {
+                hasHairpin: true,
+                stemLen: k,
+                stem1: sub1,
+                stem2: sub2,
+                pos1: i + 1,
+                pos2: j + 1,
+                loopLen: j - (i + k)
+              };
+            }
+          }
+        }
+      }
+      return { hasHairpin: false };
+    }
+
+    // ========================================================================
+    // FEATURE 1: AUTO-DISCOVER KEYS IN FASTA SCANNER
+    // ========================================================================
+    let isDiscoverKeysOpen = false;
+
+    function toggleDiscoverKeysCard(forceState) {
+      isDiscoverKeysOpen = (forceState !== undefined) ? forceState : !isDiscoverKeysOpen;
+      const card = document.getElementById('discoverKeysCard');
+      if (card) {
+        if (isDiscoverKeysOpen) {
+          card.classList.remove('hidden');
+          scanFastaForCandidateKeys();
+        } else {
+          card.classList.add('hidden');
+        }
+      }
+    }
+
+    function scanFastaForCandidateKeys() {
+      const listEl = document.getElementById('discoverKeysList');
+      const badgeEl = document.getElementById('discoverKeysFoundBadge');
+      if (!listEl) return;
+
+      const fastaText = (document.getElementById('targetFasta')?.value || "").trim();
+      const pam = document.getElementById('pamSelect')?.value || "NGG";
+
+      if (!fastaText) {
+        listEl.innerHTML = '<div class="text-xs text-slate-500 italic p-3 text-center">No FASTA sequence loaded. Paste or import a genome sequence first.</div>';
+        return;
+      }
+
+      // Parse records
+      const lines = fastaText.split('\n');
+      let seq = "";
+      for (const line of lines) {
+        if (!line.trim().startsWith('>')) seq += line.trim().toUpperCase().replace(/[^ACGT]/g, '');
+      }
+
+      if (seq.length < 23) {
+        listEl.innerHTML = '<div class="text-xs text-slate-500 italic p-3 text-center">Sequence too short (&lt;23 bp) to discover PAM-adjacent target keys.</div>';
+        return;
+      }
+
+      const candidates = [];
+      const pamLen = pam.length;
+
+      // Scan forward strand
+      for (let i = 0; i <= seq.length - 20 - pamLen; i++) {
+        const proto = seq.substring(i, i + 20);
+        const pamSeq = seq.substring(i + 20, i + 20 + pamLen);
+
+        if (isPamMatchClient(pamSeq, pam)) {
+          const gcCount = (proto.match(/[GC]/g) || []).length;
+          const gcPct = Math.round((gcCount / 20) * 100);
+          const hasPolyT = /T{4,}/.test(proto);
+          const hasPolyG = /G{4,}/.test(proto);
+          const hairpin = evaluateHairpinTrap(proto);
+
+          // Scoring metric (0 to 100)
+          let score = 100;
+          if (gcPct < 40) score -= (40 - gcPct) * 1.5;
+          else if (gcPct > 60) score -= (gcPct - 60) * 1.5;
+          if (hasPolyT) score -= 35;
+          if (hasPolyG) score -= 25;
+          if (hairpin.hasHairpin) score -= 20;
+
+          candidates.push({
+            sequence: proto,
+            pam: pamSeq,
+            strand: "+",
+            start_pos: i + 1,
+            end_pos: i + 20,
+            gcPct: gcPct,
+            hasPolyT,
+            hasPolyG,
+            hasHairpin: hairpin.hasHairpin,
+            score: Math.max(10, Math.round(score))
+          });
+        }
+      }
+
+      // Sort by score descending and deduplicate
+      candidates.sort((a, b) => b.score - a.score);
+      const uniqueMap = {};
+      const topCandidates = [];
+      for (const c of candidates) {
+        if (!uniqueMap[c.sequence]) {
+          uniqueMap[c.sequence] = true;
+          topCandidates.push(c);
+          if (topCandidates.length >= 5) break;
+        }
+      }
+
+      if (badgeEl) badgeEl.textContent = `Found ${candidates.length} Keys (Top 5 Displayed)`;
+
+      if (topCandidates.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-slate-500 italic p-3 text-center">No PAM-adjacent target keys found matching this PAM pattern.</div>';
+        return;
+      }
+
+      listEl.innerHTML = topCandidates.map((cand, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs hover:border-emerald-500/40 transition">
+          <div class="space-y-1">
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-0.2 rounded font-mono font-bold text-[10px] ${idx === 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'}">
+                #${idx + 1} Score: ${cand.score}
+              </span>
+              <span class="font-mono text-xs font-bold text-brand-300 tracking-wider">${cand.sequence}</span>
+              <span class="px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-mono font-bold text-[10px] border border-purple-500/30">${cand.pam}</span>
+            </div>
+            <div class="flex items-center space-x-3 text-[10px] text-slate-400">
+              <span>Pos: <strong class="text-slate-300">${cand.start_pos}-${cand.end_pos} (${cand.strand})</strong></span>
+              <span>GC: <strong class="${cand.gcPct >= 40 && cand.gcPct <= 60 ? 'text-emerald-400' : 'text-amber-400'}">${cand.gcPct}%</strong></span>
+              ${cand.hasHairpin ? '<span class="text-purple-400"><i class="fa-solid fa-code-merge"></i> Hairpin Risk</span>' : '<span class="text-emerald-400"><i class="fa-solid fa-check"></i> Clean Shape</span>'}
+              ${cand.hasPolyT ? '<span class="text-rose-400">Poly-T Run</span>' : ''}
+            </div>
+          </div>
+          <button 
+            type="button" 
+            onclick="loadDiscoveredCandidate('${cand.sequence}')" 
+            class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition flex items-center space-x-1 shrink-0 self-end sm:self-auto shadow-sm"
+          >
+            <i class="fa-solid fa-arrow-down-to-bracket text-[10px]"></i>
+            <span>Load Key</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function loadDiscoveredCandidate(seq) {
+      const input = document.getElementById('grnaInput');
+      if (input) {
+        input.value = seq;
+        handleGrnaInput(input);
+        showToast(`Loaded candidate key: ${seq}`);
+        toggleDiscoverKeysCard(false);
+        submitAlignmentJob();
+      }
+    }
+
+    // ========================================================================
+    // FEATURE 4: SEQUENCE MUTATION STRESS-TEST LOGIC
+    // ========================================================================
+    let preMutationFasta = "";
+
+    function simulateRandomPointMutation() {
+      const textarea = document.getElementById('targetFasta');
+      if (!textarea) return;
+
+      const raw = textarea.value;
+      if (!preMutationFasta) preMutationFasta = raw;
+
+      const lines = raw.split('\n');
+      const seqIndices = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        if (!lines[i].startsWith('>')) {
+          for (let j = 0; j < lines[i].length; j++) {
+            if (/[ACGTacgt]/.test(lines[i][j])) {
+              seqIndices.push({ lineIdx: i, charIdx: j, char: lines[i][j].toUpperCase() });
+            }
+          }
+        }
+      }
+
+      if (seqIndices.length === 0) {
+        showToast("No valid DNA nucleotides found to mutate.");
+        return;
+      }
+
+      // Pick mutation site: prioritize hitting a target match if available
+      let targetItem = null;
+      if (cachedHits && cachedHits.length > 0) {
+        const topHit = cachedHits[0];
+        // Mutate inside PAM or seed
+        const targetPos = Math.min(seqIndices.length - 1, Math.max(0, topHit.start_pos + 16));
+        targetItem = seqIndices[targetPos];
+      }
+      if (!targetItem) {
+        const randIdx = Math.floor(Math.random() * seqIndices.length);
+        targetItem = seqIndices[randIdx];
+      }
+
+      const bases = ['A', 'C', 'G', 'T'];
+      const altBases = bases.filter(b => b !== targetItem.char);
+      const mutatedChar = altBases[Math.floor(Math.random() * altBases.length)];
+
+      // Apply mutation
+      const targetLine = lines[targetItem.lineIdx];
+      lines[targetItem.lineIdx] = targetLine.substring(0, targetItem.charIdx) + mutatedChar + targetLine.substring(targetItem.charIdx + 1);
+      textarea.value = lines.join('\n');
+
+      // Update banner
+      const banner = document.getElementById('mutationStressBanner');
+      const tag = document.getElementById('mutationDetailTag');
+      const impact = document.getElementById('mutationImpactText');
+
+      if (banner) banner.classList.remove('hidden');
+      if (tag) tag.textContent = `${targetItem.char} → ${mutatedChar} at DNA position`;
+
+      showToast(`Stress-Test: Introduced 1 point mutation (${targetItem.char}→${mutatedChar}) into reference genome!`);
+      submitAlignmentJob();
+
+      setTimeout(() => {
+        const exactLeft = cachedHits.filter(h => h.mismatches === 0).length;
+        if (impact) {
+          if (exactLeft === 0) {
+            impact.innerHTML = `<strong class="text-rose-400">Target Lock Lost!</strong> The ${targetItem.char}→${mutatedChar} mutation broke the exact lock (0 exact matches remaining).`;
+          } else {
+            impact.innerHTML = `<strong class="text-emerald-400">Target Fit Resilient!</strong> Key still binds with ${exactLeft} exact lock remaining.`;
+          }
+        }
+      }, 300);
+    }
+
+    function undoRandomPointMutation() {
+      if (preMutationFasta) {
+        const textarea = document.getElementById('targetFasta');
+        if (textarea) textarea.value = preMutationFasta;
+        preMutationFasta = "";
+
+        const banner = document.getElementById('mutationStressBanner');
+        if (banner) banner.classList.add('hidden');
+
+        showToast("Reverted point mutation; reference DNA restored to original state.");
+        submitAlignmentJob();
+      }
+    }
+
+    // ========================================================================
+    // FEATURE 3: EXACT PAM ENDING BREAKDOWN LOGIC
+    // ========================================================================
+    let currentPamEndingFilter = "all";
+
+    function updatePamEndingBreakdown(hits) {
+      const strip = document.getElementById('pamEndingStrip');
+      const list = document.getElementById('pamEndingChipsList');
+      const hint = document.getElementById('activePamEndingHint');
+      if (!strip || !list) return;
+
+      if (!hits || hits.length === 0) {
+        strip.classList.add('hidden');
+        return;
+      }
+
+      strip.classList.remove('hidden');
+
+      // Group counts by pam_sequence
+      const pamCounts = {};
+      hits.forEach(h => {
+        const p = h.pam_sequence || "NGG";
+        pamCounts[p] = (pamCounts[p] || 0) + 1;
+      });
+
+      const pamKeys = Object.keys(pamCounts).sort();
+
+      let chipsHtml = `
+        <button 
+          type="button" 
+          onclick="filterByPamEnding('all')" 
+          id="pamChip_all" 
+          class="px-2 py-0.5 rounded-lg text-xs font-mono font-semibold transition border ${
+            currentPamEndingFilter === 'all' 
+              ? 'bg-purple-500/25 text-purple-300 border-purple-500/50 shadow-sm shadow-purple-500/10' 
+              : 'bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border-slate-800'
+          }"
+        >
+          <span>All PAMs</span> <span class="text-[10px] ml-1 px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">${hits.length}</span>
+        </button>
+      `;
+
+      pamKeys.forEach(pk => {
+        const isActive = (currentPamEndingFilter === pk);
+        chipsHtml += `
+          <button 
+            type="button" 
+            onclick="filterByPamEnding('${pk}')" 
+            id="pamChip_${pk}" 
+            class="px-2 py-0.5 rounded-lg text-xs font-mono font-semibold transition border ${
+              isActive 
+                ? 'bg-purple-500/25 text-purple-300 border-purple-500/50 shadow-sm shadow-purple-500/10' 
+                : 'bg-slate-900 hover:bg-slate-800 text-purple-400 hover:text-purple-300 border-slate-800 hover:border-purple-500/30'
+            }"
+          >
+            <span>${pk}</span> <span class="text-[10px] ml-1 px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-bold">${pamCounts[pk]}</span>
+          </button>
+        `;
+      });
+
+      list.innerHTML = chipsHtml;
+      if (hint) {
+        hint.textContent = currentPamEndingFilter === 'all' 
+          ? `Showing all ${pamKeys.length} distinct PAM tags` 
+          : `Filtering strictly to ${currentPamEndingFilter} PAM tags`;
+      }
+    }
+
+    function filterByPamEnding(pamTag) {
+      currentPamEndingFilter = pamTag;
+      applySortAndFilters();
     }
 
   </script>
