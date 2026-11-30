@@ -101,6 +101,19 @@
           <span>Recent Runs</span>
           <span id="recentRunsCounterBadge" class="hidden px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-brand-500 text-white leading-none">0</span>
         </button>
+
+        <!-- Feature 4: Session Checkpoint & Change Log Drawer Button -->
+        <button 
+          type="button"
+          onclick="toggleSessionLogDrawer(true)" 
+          id="sessionLogNavBtn"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center space-x-1.5 font-medium relative"
+          title="View session change log and export commit-style summary"
+        >
+          <i class="fa-solid fa-code-commit text-purple-400"></i>
+          <span>Session Log</span>
+          <span id="sessionLogCounterBadge" class="px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-purple-500 text-white leading-none">0</span>
+        </button>
         <a 
           href="https://github.com/dinu18s/GenWeaver" 
           target="_blank" 
@@ -1082,6 +1095,38 @@
             </button>
           </div>
 
+          <!-- Feature 3: FASTA Length & Composition Inspector Card -->
+          <div id="fastaInspectorCard" class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm transition-all">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex items-center space-x-1.5">
+                <i class="fa-solid fa-dna text-dna-cyan text-xs"></i>
+                <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Genome Stats:</span>
+                <span id="fastaTotalLengthBadge" class="px-2 py-0.5 rounded font-mono text-[11px] font-bold bg-slate-800 text-dna-cyan border border-slate-700">0 bp</span>
+              </div>
+
+              <!-- Nucleotide Percentages -->
+              <div id="fastaCompositionPills" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30" title="Adenine (A) content">A: <strong id="fastaPctA">0%</strong></span>
+                <span class="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30" title="Thymine (T) content">T: <strong id="fastaPctT">0%</strong></span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30" title="Cytosine (C) content">C: <strong id="fastaPctC">0%</strong></span>
+                <span class="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/30" title="Guanine (G) content">G: <strong id="fastaPctG">0%</strong></span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700" title="GC Content: (G + C) / Total">GC: <strong id="fastaPctGC">0%</strong></span>
+              </div>
+            </div>
+
+            <!-- Trim Helper Button -->
+            <button 
+              type="button" 
+              id="trimFasta500Btn"
+              onclick="trimFastaTo500()" 
+              class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-dna-cyan hover:text-white border border-dna-cyan/30 transition flex items-center space-x-1 shrink-0 self-end sm:self-auto shadow-sm"
+              title="Trim FASTA sequence to the first 500 bp for fast testing"
+            >
+              <i class="fa-solid fa-scissors text-[10px]"></i>
+              <span id="trimFasta500BtnText">Trim to First 500 bp</span>
+            </button>
+          </div>
+
           <textarea 
             id="targetFasta" 
             rows="5"
@@ -1960,13 +2005,36 @@
           <span id="activePamEndingHint" class="text-[11px] text-slate-400 italic">Showing all PAM clasps</span>
         </div>
 
+        <!-- Feature 2: Mismatch Position Heatmap Summary Strip -->
+        <div id="mismatchPositionHeatmapStrip" class="px-4 py-2.5 bg-slate-950/90 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center space-x-1.5 shrink-0">
+              <i class="fa-solid fa-chart-simple text-amber-400 text-xs"></i>
+              <span>Mismatch Position Heatmap (1–20):</span>
+            </span>
+
+            <!-- 20-Slot Visual Heatmap Strip -->
+            <div id="mismatchHeatmapSlots" class="flex items-center space-x-[2px] select-none p-1 rounded-lg bg-slate-900 border border-slate-800">
+              <!-- 20 slots dynamically populated: positions 1 to 20 with cut site marker at 17|18 -->
+            </div>
+          </div>
+
+          <!-- Heatmap Distribution Badge & Plain-Language Takeaway -->
+          <div class="flex items-center space-x-2 text-[11px] shrink-0">
+            <div id="mismatchClusterBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+              Evenly Distributed
+            </div>
+            <span id="mismatchClusterExplain" class="text-slate-400 italic text-[11px]">Errors spread evenly across key length</span>
+          </div>
+        </div>
+
         <!-- Table Data -->
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead id="hitsTableHead" class="bg-slate-950/80 text-slate-400 uppercase font-semibold border-b border-slate-800">
               <tr id="tableHeaderRow">
                 <th class="px-4 py-3">Locus / Target</th>
-                <th class="px-4 py-3">Coordinates</th>
+                <th class="px-4 py-3" title="Genomic coordinates and nearest match distance to primary target anchor">Coordinates & Distance</th>
                 <th class="px-4 py-3 text-center">Strand</th>
                 <th class="px-4 py-3">Aligned Protospacer (5' &rarr; 3')</th>
                 <th class="px-3 py-3 text-center">Risk Concentration (1–20)</th>
@@ -2650,6 +2718,11 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
     // ------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', async () => {
       loadSampleFasta();
+      const fastaInputArea = document.getElementById('targetFasta');
+      if (fastaInputArea) {
+        fastaInputArea.addEventListener('input', updateFastaInspector);
+        updateFastaInspector();
+      }
       await fetchTelemetry();
 
       // Initialize Feature 1 (Grip Strength), Feature 2 (What-If Strip), Feature 4 (Recent Runs)
@@ -2658,6 +2731,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       renderWhatIfStrip();
       updateExpectedOutcomePreview(el.value, document.getElementById('pamSelect').value);
       initRecentRuns();
+      initSessionLog();
     initPinnedKeysBar();
     updateParameterDiffStrip();
       updateExpectedOutcomePreview(initGrna, document.getElementById('pamSelect').value);
@@ -2672,6 +2746,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
           closePrintableLabReport();
           closeBenchmarkModal();
           toggleRecentRunsDrawer(false);
+          toggleSessionLogDrawer(false);
           closeWhatIfPicker();
         }
       });
@@ -2822,6 +2897,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
     function loadSampleFasta() {
       document.getElementById('targetFasta').value = SAMPLE_CH19;
       showToast("Loaded Chr19 reference sequence snippet.");
+      if (typeof updateFastaInspector === 'function') updateFastaInspector();
     }
 
     // ------------------------------------------------------------------------
@@ -3906,6 +3982,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       if (typeof updateMismatchChipCounts === 'function') updateMismatchChipCounts(cachedHits);
       if (typeof updateActiveRunNoteDisplay === 'function') updateActiveRunNoteDisplay();
       if (typeof updatePamEndingBreakdown === 'function') updatePamEndingBreakdown(cachedHits);
+      if (typeof updateMismatchPositionHeatmap === 'function') updateMismatchPositionHeatmap(cachedHits);
       document.getElementById('resultsSection').classList.remove('hidden');
 
       const highCount = cachedHits.filter(h => h.cleavage_tier === "High").length;
@@ -3953,6 +4030,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
         const avgMit = cachedHits.length > 0 ? (cachedHits.reduce((acc, h) => acc + h.mit_score, 0) / cachedHits.length).toFixed(1) : "0.0";
         const maxCfd = cachedHits.length > 0 ? Math.max(...cachedHits.map(h => h.cfd_score)).toFixed(3) : "0.000";
 
+        logSessionCheckpoint('run', 'align', `executed alignment run (${cachedHits.length} hits)`, `${exactCount} exact matches, ${highCount} high-risk look-alikes`);
         saveRecentRun({
           id: currentJobId || ("run_" + Date.now()),
           timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -3984,12 +4062,79 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
 
       const queryGrna = document.getElementById('grnaInput').value.toUpperCase();
 
+      // Feature 1: Identify Primary Anchor Site (exact match if present, else highest MIT score / lowest mismatches)
+      const exactHits = cachedHits.filter(h => h.mismatches === 0);
+      let primaryAnchor = null;
+      if (exactHits.length > 0) {
+        primaryAnchor = exactHits[0];
+      } else if (cachedHits.length > 0) {
+        primaryAnchor = cachedHits.reduce((best, h) => {
+          if (!best) return h;
+          if (h.mit_score > best.mit_score) return h;
+          if (h.mit_score === best.mit_score && h.mismatches < best.mismatches) return h;
+          return best;
+        }, null);
+      }
+
       cachedHits.forEach((hit, idx) => {
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-800/70 cursor-pointer transition border-b border-slate-800/40 group";
         tr.onclick = (e) => {
           openLockAndKeyInspector(idx);
         };
+
+        // Feature 1: "Nearest Match Distance" Meter (Distance to Primary Target Anchor)
+        let nearestMatchMeterHtml = '';
+        if (primaryAnchor) {
+          const isPrimary = (hit === primaryAnchor || (hit.start_pos === primaryAnchor.start_pos && hit.target_name === primaryAnchor.target_name && hit.strand === primaryAnchor.strand));
+          if (isPrimary) {
+            nearestMatchMeterHtml = `
+              <div class="mt-0.5 flex items-center space-x-1" title="Primary reference anchor site (0 bp offset)">
+                <span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono">
+                  <i class="fa-solid fa-bullseye text-[8px]"></i>
+                  <span>Primary Target (0 bp)</span>
+                </span>
+              </div>`;
+          } else {
+            const sameRegion = (hit.target_name === primaryAnchor.target_name);
+            if (sameRegion) {
+              const distBp = Math.abs(hit.start_pos - primaryAnchor.start_pos);
+              let distClass = "bg-slate-800 text-slate-300 border-slate-700";
+              let distLabel = "Far Apart";
+              let distIcon = "fa-arrows-left-right text-slate-400";
+              
+              if (distBp <= 50) {
+                distClass = "bg-rose-500/20 text-rose-300 border-rose-500/40";
+                distLabel = "Right Next Door";
+                distIcon = "fa-triangle-exclamation text-rose-400";
+              } else if (distBp <= 200) {
+                distClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+                distLabel = "Nearby";
+                distIcon = "fa-people-arrows text-amber-400";
+              } else {
+                distClass = "bg-slate-800 text-slate-300 border-slate-700";
+                distLabel = "Far Apart";
+                distIcon = "fa-arrows-left-right text-slate-400";
+              }
+
+              nearestMatchMeterHtml = `
+                <div class="mt-0.5 flex items-center space-x-1" title="${distLabel}: ${distBp} bp away from primary anchor (${primaryAnchor.target_name}:${primaryAnchor.start_pos})">
+                  <span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-bold ${distClass} border font-mono">
+                    <i class="fa-solid ${distIcon} text-[8px]"></i>
+                    <span>${distLabel} (${distBp} bp)</span>
+                  </span>
+                </div>`;
+            } else {
+              nearestMatchMeterHtml = `
+                <div class="mt-0.5 flex items-center space-x-1" title="Off-target hit sits in a different FASTA region (${hit.target_name} vs ${primaryAnchor.target_name})">
+                  <span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-slate-800 text-slate-400 border border-slate-700 font-mono">
+                    <i class="fa-solid fa-arrows-split-up-and-left text-[8px]"></i>
+                    <span>Far Apart (Diff Region)</span>
+                  </span>
+                </div>`;
+            }
+          }
+        }
 
         // Feature 3: Segment Aligned Protospacer into Distal (1-12) & Seed (13-20) with Cut Site (17|18)
         let distalHtml = '';
@@ -4141,6 +4286,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
           <td class="px-4 py-3 font-sans text-slate-200 font-medium truncate max-w-[160px]">${hit.target_name}</td>
           <td class="px-4 py-3 text-slate-400 font-mono text-[11px]">
             <div>${hit.start_pos} - ${hit.end_pos}</div>
+            ${nearestMatchMeterHtml}
             ${hit.isCollision ? '<span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono mt-0.5" title="Direct steric overlap (<23 bp)"><i class="fa-solid fa-arrows-to-circle text-[8px]"></i><span>Collision (<23 bp)</span></span>' : (hit.isCrowded ? `<span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono mt-0.5" title="Close proximity neighbor within 60 bp"><i class="fa-solid fa-people-arrows text-[8px]"></i><span>Crowded (${hit.closestDist} bp)</span></span>` : '')}
             ${hit.isEdgeProximity ? `<span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono mt-0.5" title="${hit.edgeWarning}"><i class="fa-solid fa-border-all text-[8px] text-amber-400"></i><span>Edge Context (${hit.edgeDistance} bp from ${hit.edgeEnd})</span></span>` : ''}
           </td>
@@ -7463,7 +7609,352 @@ ${cachedHits.length > 10 ? `*... and ${cachedHits.length - 10} additional hit(s)
       applySortAndFilters();
     }
 
-  </script>
+  
+    // ========================================================================
+    // FEATURE 2: MISMATCH POSITION HEATMAP SUMMARY (POSITIONS 1 TO 20)
+    // ========================================================================
+    function updateMismatchPositionHeatmap(hits) {
+      const container = document.getElementById('mismatchHeatmapSlots');
+      const badge = document.getElementById('mismatchClusterBadge');
+      const explain = document.getElementById('mismatchClusterExplain');
+      if (!container || !badge || !explain) return;
+
+      container.innerHTML = '';
+      const query = document.getElementById('grnaInput').value.toUpperCase().trim();
+      const counts = new Array(20).fill(0);
+      let totalOffTargets = 0;
+
+      hits.forEach(hit => {
+        if (hit.mismatches > 0) totalOffTargets++;
+        for (let i = 0; i < 20; i++) {
+          if (hit.sequence && hit.sequence[i] && query[i] && hit.sequence[i] !== query[i]) {
+            counts[i]++;
+          }
+        }
+      });
+
+      const maxCount = Math.max(...counts, 0);
+
+      // Render 20 slots
+      for (let pos = 1; pos <= 20; pos++) {
+        const idx = pos - 1;
+        const count = counts[idx];
+        const isSeed = (pos >= 13);
+        const isCut = (pos === 17);
+        const pct = totalOffTargets > 0 ? Math.round((count / totalOffTargets) * 100) : 0;
+
+        let slotClass = "bg-slate-950 text-slate-600 border-slate-800/80";
+        if (count > 0) {
+          if (count >= 5 || (maxCount > 0 && count === maxCount)) {
+            slotClass = isSeed 
+              ? "bg-rose-500/30 text-rose-300 border-rose-500/60 font-bold shadow-sm shadow-rose-500/20" 
+              : "bg-amber-500/30 text-amber-300 border-amber-500/60 font-bold";
+          } else if (count >= 2) {
+            slotClass = isSeed 
+              ? "bg-rose-500/20 text-rose-300 border-rose-500/40" 
+              : "bg-amber-500/20 text-amber-300 border-amber-500/40";
+          } else {
+            slotClass = "bg-slate-800 text-slate-300 border-slate-700";
+          }
+        }
+
+        const slot = document.createElement('div');
+        slot.className = `w-5 sm:w-6 h-7 flex flex-col items-center justify-center rounded border ${slotClass} text-[10px] font-mono cursor-pointer transition-all hover:scale-105`;
+        slot.title = `Position ${pos} (${isSeed ? 'Seed' : 'Distal Tail'}): ${count} mismatches (${pct}% of off-targets)${pos === 17 || pos === 18 ? ' • Next to Cas9 Cut Site' : ''}`;
+        slot.innerHTML = `
+          <span class="text-[9px] font-bold ${count > 0 ? (isSeed ? 'text-rose-400' : 'text-amber-400') : 'text-slate-600'}">${count}</span>
+          <span class="text-[8px] text-slate-500 leading-none">${pos}</span>
+        `;
+        container.appendChild(slot);
+
+        // Add Cas9 cleavage marker between bp 17 and 18
+        if (isCut) {
+          const cutMarker = document.createElement('div');
+          cutMarker.className = "w-0.5 h-6 bg-amber-400 mx-[1px] rounded-full self-center";
+          cutMarker.title = "Cas9 Cleavage Site (bp 17/18, exactly 3 bp upstream of PAM)";
+          container.appendChild(cutMarker);
+        }
+      }
+
+      // Analyze distribution between Seed (pos 13-20) and Distal Tail (pos 1-12)
+      let distalSum = 0;
+      let seedSum = 0;
+      for (let i = 0; i < 12; i++) distalSum += counts[i];
+      for (let i = 12; i < 20; i++) seedSum += counts[i];
+
+      if (hits.length === 0) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700";
+        badge.textContent = "No Hits";
+        explain.textContent = "Run alignment to observe error distribution";
+      } else if (distalSum === 0 && seedSum === 0) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+        badge.textContent = "100% Exact Homology";
+        explain.textContent = "All detected hits match the key perfectly (0 mismatches)";
+      } else if (seedSum > distalSum * 1.25) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40";
+        badge.textContent = `Seed Clustering (${seedSum} Seed vs ${distalSum} Tail)`;
+        explain.textContent = "Mismatches concentrate in the seed lock (positions 13–20), effectively neutralizing off-target cleavage.";
+      } else if (distalSum > seedSum * 1.25) {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        badge.textContent = `Outer Tail Clustering (${distalSum} Tail vs ${seedSum} Seed)`;
+        explain.textContent = "Mismatches cluster at the outer tail (1–12); Cas9 tolerates outer errors, keeping off-target risk elevated!";
+      } else {
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700";
+        badge.textContent = `Evenly Distributed (${distalSum} Tail / ${seedSum} Seed)`;
+        explain.textContent = "Errors are spread evenly between the outer tail and seed lock.";
+      }
+    }
+
+    // ========================================================================
+    // FEATURE 3: FASTA LENGTH & COMPOSITION INSPECTOR CARD & 500 BP TRIM HELPER
+    // ========================================================================
+    function updateFastaInspector() {
+      const fastaInput = document.getElementById('targetFasta');
+      const lengthBadge = document.getElementById('fastaTotalLengthBadge');
+      const trimBtn = document.getElementById('trimFasta500Btn');
+      const trimBtnText = document.getElementById('trimFasta500BtnText');
+      if (!fastaInput || !lengthBadge) return;
+
+      const rawVal = fastaInput.value;
+      const lines = rawVal.split('\n');
+      let cleanDna = '';
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('>')) {
+          cleanDna += trimmed.replace(/[^A-Za-z]/g, '').toUpperCase();
+        }
+      }
+
+      const totalLen = cleanDna.length;
+      lengthBadge.textContent = `${totalLen.toLocaleString()} bp`;
+
+      const countA = (cleanDna.match(/A/g) || []).length;
+      const countT = (cleanDna.match(/T/g) || []).length;
+      const countC = (cleanDna.match(/C/g) || []).length;
+      const countG = (cleanDna.match(/G/g) || []).length;
+
+      const pctA = totalLen > 0 ? ((countA / totalLen) * 100).toFixed(1) : "0.0";
+      const pctT = totalLen > 0 ? ((countT / totalLen) * 100).toFixed(1) : "0.0";
+      const pctC = totalLen > 0 ? ((countC / totalLen) * 100).toFixed(1) : "0.0";
+      const pctG = totalLen > 0 ? ((countG / totalLen) * 100).toFixed(1) : "0.0";
+      const pctGC = totalLen > 0 ? (((countG + countC) / totalLen) * 100).toFixed(1) : "0.0";
+
+      const elA = document.getElementById('fastaPctA');
+      const elT = document.getElementById('fastaPctT');
+      const elC = document.getElementById('fastaPctC');
+      const elG = document.getElementById('fastaPctG');
+      const elGC = document.getElementById('fastaPctGC');
+
+      if (elA) elA.textContent = `${pctA}%`;
+      if (elT) elT.textContent = `${pctT}%`;
+      if (elC) elC.textContent = `${pctC}%`;
+      if (elG) elG.textContent = `${pctG}%`;
+      if (elGC) elGC.textContent = `${pctGC}%`;
+
+      if (trimBtn && trimBtnText) {
+        if (totalLen <= 500) {
+          trimBtnText.textContent = `Already ≤ 500 bp (${totalLen} bp)`;
+          trimBtn.classList.add('opacity-60', 'cursor-not-allowed');
+          trimBtn.disabled = true;
+        } else {
+          trimBtnText.textContent = `Trim to First 500 bp (${(totalLen - 500).toLocaleString()} bp excess)`;
+          trimBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+          trimBtn.disabled = false;
+        }
+      }
+    }
+
+    function trimFastaTo500() {
+      const fastaInput = document.getElementById('targetFasta');
+      if (!fastaInput) return;
+
+      const rawVal = fastaInput.value;
+      const lines = rawVal.split('\n');
+      let header = '';
+      let seqParts = [];
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('>')) {
+          if (!header) header = trimmed;
+        } else {
+          seqParts.push(trimmed.replace(/[^A-Za-z]/g, '').toUpperCase());
+        }
+      }
+
+      if (!header) header = '>trimmed_reference_500bp';
+      const fullSeq = seqParts.join('');
+
+      if (fullSeq.length <= 500) {
+        showToast(`FASTA sequence is already ${fullSeq.length} bp (≤ 500 bp).`);
+        return;
+      }
+
+      const trimmedSeq = fullSeq.slice(0, 500);
+      fastaInput.value = `${header}\n${trimmedSeq}`;
+      updateFastaInspector();
+
+      if (typeof logSessionCheckpoint === 'function') {
+        logSessionCheckpoint('perf', 'fasta', 'trimmed reference genome to first 500 bp', `Reduced from ${fullSeq.length} bp to 500 bp for fast testing`);
+      }
+
+      showToast(`Trimmed Reference Genome to first 500 bp (saved ${(fullSeq.length - 500).toLocaleString()} bp)!`);
+    }
+
+    // ========================================================================
+    // FEATURE 4: SESSION CHECKPOINT & CHANGE LOG DRAWER
+    // ========================================================================
+    const SESSION_LOG_KEY = 'geneweaver_session_log';
+    let sessionLogs = [];
+
+    function initSessionLog() {
+      try {
+        const stored = sessionStorage.getItem(SESSION_LOG_KEY);
+        if (stored) {
+          sessionLogs = JSON.parse(stored);
+        }
+      } catch (e) {
+        sessionLogs = [];
+      }
+
+      if (sessionLogs.length === 0) {
+        logSessionCheckpoint('feat', 'geneweaver', 'initialized CRISPR-Cas9 analysis workspace', 'Ready for protospacer alignment against reference genome');
+      } else {
+        updateSessionLogBadge();
+      }
+    }
+
+    function updateSessionLogBadge() {
+      const badge = document.getElementById('sessionLogEntriesBadge');
+      const counterBadge = document.getElementById('sessionLogCounterBadge');
+      if (badge) badge.textContent = `${sessionLogs.length} events`;
+      if (counterBadge) {
+        counterBadge.textContent = sessionLogs.length;
+        if (sessionLogs.length > 0) counterBadge.classList.remove('hidden');
+        else counterBadge.classList.add('hidden');
+      }
+    }
+
+    function logSessionCheckpoint(type, scope, title, detail) {
+      const entry = {
+        id: 'chk_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        type: type, // feat, tune, test, run, perf, fix
+        scope: scope, // grna, pam, fasta, align, filter, preset
+        title: title,
+        detail: detail || '',
+        commitMsg: `${type}(${scope}): ${title}`
+      };
+
+      sessionLogs.unshift(entry);
+      if (sessionLogs.length > 50) sessionLogs.pop();
+
+      try {
+        sessionStorage.setItem(SESSION_LOG_KEY, JSON.stringify(sessionLogs));
+      } catch (e) {}
+
+      updateSessionLogBadge();
+      const drawer = document.getElementById('sessionLogDrawer');
+      if (drawer && !drawer.classList.contains('translate-x-full')) {
+        renderSessionLogList();
+      }
+    }
+
+    function renderSessionLogList() {
+      const listEl = document.getElementById('sessionLogList');
+      if (!listEl) return;
+
+      updateSessionLogBadge();
+
+      if (sessionLogs.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 text-slate-500 text-xs">
+            <i class="fa-solid fa-timeline text-2xl mb-2 text-slate-600 block"></i>
+            <p>No session checkpoints recorded yet.</p>
+            <p class="text-[10px] text-slate-600 mt-1">Actions, parameter edits, and test runs will appear here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      sessionLogs.forEach(log => {
+        const item = document.createElement('div');
+        item.className = "p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-slate-700 transition space-y-1.5 text-xs";
+
+        let typeBadgeClass = "bg-purple-500/20 text-purple-300 border-purple-500/40";
+        if (log.type === 'run') typeBadgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+        else if (log.type === 'tune' || log.type === 'param') typeBadgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        else if (log.type === 'test') typeBadgeClass = "bg-cyan-500/20 text-cyan-300 border-cyan-500/40";
+        else if (log.type === 'perf') typeBadgeClass = "bg-blue-500/20 text-blue-300 border-blue-500/40";
+
+        item.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] text-slate-400">
+            <span class="font-mono flex items-center space-x-1">
+              <i class="fa-regular fa-clock text-[9px] text-slate-500"></i>
+              <span>${log.timestamp}</span>
+            </span>
+            <span class="px-1.5 py-0.2 rounded font-mono font-bold uppercase tracking-wider text-[9px] border ${typeBadgeClass}">
+              ${log.type}(${log.scope})
+            </span>
+          </div>
+          <div class="font-mono font-bold text-white text-[11px] flex items-center space-x-1">
+            <i class="fa-solid fa-code-commit text-purple-400 text-[10px]"></i>
+            <span>${log.commitMsg}</span>
+          </div>
+          ${log.detail ? `<p class="text-[11px] text-slate-300 leading-relaxed font-sans">${log.detail}</p>` : ''}
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function toggleSessionLogDrawer(open) {
+      const drawer = document.getElementById('sessionLogDrawer');
+      const backdrop = document.getElementById('sessionLogBackdrop');
+      if (!drawer || !backdrop) return;
+
+      if (open) {
+        drawer.classList.remove('translate-x-full');
+        backdrop.classList.remove('hidden');
+        renderSessionLogList();
+      } else {
+        drawer.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function copyCommitStyleSummary() {
+      if (sessionLogs.length === 0) {
+        showToast("No session checkpoints recorded yet.");
+        return;
+      }
+
+      const lines = sessionLogs.map(log => `${log.commitMsg}${log.detail ? `\n  - ${log.detail}` : ''}`);
+      const summaryText = `# GeneWeaver Session Checkpoints\n# Generated: ${new Date().toLocaleString()}\n\n` + lines.join('\n\n');
+
+      navigator.clipboard.writeText(summaryText).then(() => {
+        showToast("Copied commit-style summary to clipboard!");
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = summaryText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast("Copied commit-style summary to clipboard!");
+      });
+    }
+
+    function clearSessionLog() {
+      if (!confirm("Are you sure you want to clear your current session change log?")) return;
+      sessionLogs = [];
+      try {
+        sessionStorage.removeItem(SESSION_LOG_KEY);
+      } catch (e) {}
+      renderSessionLogList();
+      showToast("Cleared session change log.");
+    }
+</script>
   <!-- Feature 4: Local "Recent Runs" Comparison Drawer Backdrop -->
   <div id="recentRunsBackdrop" onclick="toggleRecentRunsDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
 
@@ -7522,5 +8013,59 @@ ${cachedHits.length > 10 ? `*... and ${cachedHits.length - 10} additional hit(s)
     </div>
   </div>
 
+
+  <!-- Feature 4: Session Checkpoint & Change Log Drawer Backdrop -->
+  <div id="sessionLogBackdrop" onclick="toggleSessionLogDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+
+  <!-- Feature 4: Session Checkpoint & Change Log Drawer Panel -->
+  <div id="sessionLogDrawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[480px] bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Header -->
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-code-commit"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+            <span>Session Checkpoint Log</span>
+            <span id="sessionLogEntriesBadge" class="px-2 py-0.2 text-[10px] font-bold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">0 events</span>
+          </h3>
+          <p class="text-[11px] text-slate-400">Live audit trail of test runs and parameter changes</p>
+        </div>
+      </div>
+      <button onclick="toggleSessionLogDrawer(false)" class="text-slate-400 hover:text-white text-lg p-1 transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="p-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-2">
+      <button 
+        type="button" 
+        id="copyCommitSummaryBtn" 
+        onclick="copyCommitStyleSummary()" 
+        class="px-3 py-1.5 text-xs font-bold rounded-lg bg-purple-600 hover:bg-purple-500 text-white transition flex items-center space-x-1.5 shadow-sm shadow-purple-500/20"
+        title="Format recent project updates into clear commit messages"
+      >
+        <i class="fa-solid fa-copy text-[11px]"></i>
+        <span>Copy Commit-Style Summary</span>
+      </button>
+
+      <button 
+        type="button" 
+        onclick="clearSessionLog()" 
+        class="px-2.5 py-1 text-xs text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-500/40 rounded-lg bg-slate-900 transition flex items-center space-x-1"
+        title="Clear all session checkpoint logs"
+      >
+        <i class="fa-solid fa-trash-can text-[10px]"></i>
+        <span>Clear</span>
+      </button>
+    </div>
+
+    <!-- Log List -->
+    <div id="sessionLogList" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+      <!-- Dynamically populated timeline cards -->
+    </div>
+  </div>
 </body>
 </html>
