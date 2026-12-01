@@ -114,6 +114,18 @@
           <span>Session Log</span>
           <span id="sessionLogCounterBadge" class="px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-purple-500 text-white leading-none">0</span>
         </button>
+
+        <!-- Feature 3 (Commit 3): Multi-Key Batch Queue Drawer Button -->
+        <button 
+          type="button"
+          onclick="BatchQueueModule.toggleDrawer(true)" 
+          id="batchQueueNavBtn"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-dna-cyan/40 transition flex items-center space-x-1.5 font-medium relative"
+          title="Batch test up to 10 different 20-nt protospacer keys in one click"
+        >
+          <i class="fa-solid fa-list-check text-dna-cyan"></i>
+          <span>Batch Test Multiple Keys</span>
+        </button>
         <a 
           href="https://github.com/dinu18s/GenWeaver" 
           target="_blank" 
@@ -504,6 +516,54 @@
             </div>
           </div>
 
+          <!-- Feature 2 (Commit 2): Dinucleotide Stability (Weak vs Strong Pairs) 19-Step Bridge Bar -->
+          <div id="dinucleotideStabilityCard" class="mt-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2.5 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+                <i class="fa-solid fa-link text-dna-cyan"></i>
+                <span>Dinucleotide Bond Stability (19 Links)</span>
+              </label>
+              <div id="dinucleotideBadge" class="px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase tracking-wide flex items-center space-x-1">
+                <i class="fa-solid fa-anchor text-[9px]"></i>
+                <span id="dinucleotideBadgeText">Right End Grips Tightly</span>
+              </div>
+            </div>
+
+            <!-- 19-Step Bridge Visualizer -->
+            <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-2">
+              <div id="dinucleotideBridgeBar" class="grid grid-cols-19 gap-1 items-end">
+                <!-- Dynamically populated 19 dinucleotide link bridges -->
+              </div>
+              <div class="flex items-center justify-between text-[9px] font-mono text-slate-500 pt-1 border-t border-slate-800/80">
+                <span>Link 1 (Outer 5' Tail)</span>
+                <span class="text-amber-400/90 font-semibold">&larr; Distal (1-11) | Right Seed End (12-19) &rarr;</span>
+                <span>Link 19 (PAM Edge)</span>
+              </div>
+            </div>
+
+            <!-- Pair Counts & Legend -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" title="Strong G/C neighbor pairs (3 H-bonds each)">
+                  Strong (G/C): <strong id="diStrongCount">0</strong>
+                </span>
+                <span class="px-2 py-0.5 rounded bg-dna-cyan/15 text-dna-cyan border border-dna-cyan/30" title="Mixed G/C + A/T neighbor pairs">
+                  Mixed: <strong id="diMixedCount">0</strong>
+                </span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30" title="Weak A/T neighbor pairs (2 H-bonds each)">
+                  Weak (A/T): <strong id="diWeakCount">0</strong>
+                </span>
+              </div>
+              <span class="text-slate-400">Right-End Seed Grip: <strong id="diSeedScoreText" class="text-emerald-400">0%</strong></span>
+            </div>
+
+            <!-- Plain-English Explanation -->
+            <div class="p-2 rounded-lg bg-slate-900/80 border border-slate-800 flex items-start space-x-2 text-xs">
+              <i id="dinucleotideReadoutIcon" class="fa-solid fa-circle-check text-emerald-400 mt-0.5 text-xs"></i>
+              <p id="dinucleotideReadoutText" class="text-[11px] text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+
           <!-- Feature 2: Interactive "What-If Letter Swap" Sandbox -->
           <div id="whatIfSandbox" class="mt-3 p-3.5 rounded-xl border border-dna-cyan/30 bg-slate-950/70 space-y-3">
             <div class="flex items-center justify-between">
@@ -788,6 +848,40 @@
               <option value="NGA">SpG / Engineered SpCas9 (NGA)</option>
               <option value="NNGRRT">SaCas9 (NNGRRT)</option>
             </select>
+
+            <!-- Feature 1 (Commit 1): PAM-Locked vs PAM-Free Diagnostic Toggle -->
+            <div class="mt-2 p-2 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-300 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-lock text-emerald-400 text-[10px]" id="pamModeToggleIcon"></i>
+                  <span>PAM Clasp Rule:</span>
+                </span>
+                <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-[10px] font-bold">
+                  <button
+                    type="button"
+                    id="pamModeLockedBtn"
+                    onclick="PamScanModule.setMode(false)"
+                    class="px-2 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition"
+                    title="Enforce strict PAM tag rule (standard biological Cas9 behavior)"
+                  >
+                    PAM-Locked
+                  </button>
+                  <button
+                    type="button"
+                    id="pamModeFreeBtn"
+                    onclick="PamScanModule.setMode(true)"
+                    class="px-2 py-1 rounded-md text-slate-400 hover:text-amber-300 border border-transparent transition"
+                    title="Ignore PAM requirement to uncover hidden look-alike sequences in FASTA DNA"
+                  >
+                    Ignore PAM
+                  </button>
+                </div>
+              </div>
+              <div id="pamFreeInlineReadout" class="text-[10px] text-slate-400 flex items-center justify-between">
+                <span>Strict PAM lock active.</span>
+                <span id="pamFreeDeltaBadge" class="hidden px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono font-bold"></span>
+              </div>
+            </div>
           </div>
 
           <!-- Feature 3: Multi-PAM Quick Matrix Card -->
@@ -1480,6 +1574,61 @@
 
     <!-- Results Section (Visible after execution) -->
     <div id="resultsSection" class="space-y-6 hidden">
+
+      <!-- Feature 1 (Commit 1): PAM-Locked vs PAM-Free Diagnostic Comparison Card -->
+      <div id="pamFreeComparisonCard" class="bg-slate-900/70 rounded-2xl border border-amber-500/30 p-4 shadow-xl backdrop-blur-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-unlock-keyhole"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+                <span>PAM-Free vs. PAM-Locked Diagnostic</span>
+                <span id="pamDiagModeBadge" class="px-2 py-0.2 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase tracking-wider">PAM-Locked Active</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">Compares strict PAM-enforced hits against PAM-free matches to uncover hidden look-alikes.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="pamDiagQuickSwitchBtn"
+            onclick="PamScanModule.toggleModeAndRun()"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-xs font-bold transition flex items-center space-x-1.5 self-start sm:self-auto shrink-0"
+          >
+            <i class="fa-solid fa-repeat text-[10px]"></i>
+            <span id="pamDiagQuickSwitchText">Switch to Ignore PAM</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">PAM-Locked Hits</div>
+              <div id="pamLockedCountVal" class="text-lg font-bold text-emerald-400 mono">0</div>
+            </div>
+            <i class="fa-solid fa-lock text-emerald-400/70 text-base"></i>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">PAM-Free Total Hits</div>
+              <div id="pamFreeCountVal" class="text-lg font-bold text-dna-cyan mono">0</div>
+            </div>
+            <i class="fa-solid fa-unlock text-dna-cyan/70 text-base"></i>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-amber-500/30 flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-amber-300 font-semibold">Hidden Look-Alikes</div>
+              <div id="pamHiddenCountVal" class="text-lg font-bold text-amber-400 mono">0</div>
+            </div>
+            <i class="fa-solid fa-eye-slash text-amber-400/70 text-base"></i>
+          </div>
+        </div>
+
+        <p id="pamDiagExplainText" class="text-[11px] text-slate-300 bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 leading-relaxed">
+          Run an alignment scan to see how many look-alike sequences exist in the FASTA DNA when the PAM lock is turned off.
+        </p>
+      </div>
 
       <!-- Feature 3: Multi-Region Batch Scan Breakdown (Auto-shown when >= 2 FASTA records detected) -->
       <div id="multiRegionBreakdownSection" class="hidden bg-slate-900/70 rounded-2xl border border-dna-cyan/30 p-5 shadow-xl backdrop-blur-sm space-y-3">
@@ -2611,13 +2760,26 @@
 
   <!-- Footer -->
   <footer class="border-t border-slate-800/80 bg-slate-950/80 py-6 text-xs text-slate-500 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center space-x-2">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
         <i class="fa-solid fa-dna text-brand-500"></i>
         <span>GeneWeaver &bull; GPU-Accelerated CRISPR Alignment & Off-Target Risk Engine</span>
+        <span id="footerBuildStampBadge" class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-[10px] font-mono text-dna-cyan font-semibold flex items-center space-x-1" title="Live project release build stamp">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Build v2.4.0 &bull; 2026-12-01</span>
+        </span>
       </div>
-      <div>
+      <div class="flex flex-wrap items-center justify-center md:justify-end gap-3">
         <span>Biophysical Models: Hsu et al. (2013) MIT &bull; Doench et al. (2016) CFD</span>
+        <button
+          type="button"
+          id="openChangelogModalBtn"
+          onclick="BuildChangelogModule.openModal()"
+          class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-purple-300 hover:text-white border border-purple-500/40 text-[11px] font-semibold transition flex items-center space-x-1.5 shadow-sm shadow-purple-500/10"
+        >
+          <i class="fa-solid fa-sparkles text-purple-400 text-[10px]"></i>
+          <span>What's New in This Build</span>
+        </button>
       </div>
     </div>
   </footer>
@@ -2728,6 +2890,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       // Initialize Feature 1 (Grip Strength), Feature 2 (What-If Strip), Feature 4 (Recent Runs)
       const initGrna = document.getElementById('grnaInput').value;
       updateGripStrengthMeter(initGrna);
+      if (typeof DinucleotideStabilityModule !== 'undefined') DinucleotideStabilityModule.update(initGrna);
       renderWhatIfStrip();
       updateExpectedOutcomePreview(el.value, document.getElementById('pamSelect').value);
       initRecentRuns();
@@ -2747,6 +2910,8 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
           closeBenchmarkModal();
           toggleRecentRunsDrawer(false);
           toggleSessionLogDrawer(false);
+          if (typeof BatchQueueModule !== 'undefined') BatchQueueModule.toggleDrawer(false);
+          if (typeof BuildChangelogModule !== 'undefined') BuildChangelogModule.closeModal();
           closeWhatIfPicker();
         }
       });
@@ -3485,7 +3650,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       return Math.min(1.0, Math.max(0.0, +score.toFixed(4)));
     }
 
-    function runClientSideAlignment(guide, pam, mmThreshold, fastaText) {
+    function runClientSideAlignment(guide, pam, mmThreshold, fastaText, ignorePam = false) {
       const t0 = performance.now();
       const lines = fastaText.split('\n');
       
@@ -3525,18 +3690,21 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
         for (let i = 0; i <= fullSeq.length - windowLen; i++) {
           const protospacer = fullSeq.substring(i, i + 20);
           const pamSeq = fullSeq.substring(i + 20, i + windowLen);
-          if (isPamMatch(pamSeq, pam)) {
-            totalPamSites++;
+          const pamLocked = isPamMatch(pamSeq, pam);
+          if (pamLocked || ignorePam) {
+            if (pamLocked) totalPamSites++;
             const mmPos = [];
             for (let j = 0; j < 20; j++) {
               if (guide[j] !== protospacer[j]) mmPos.push(j + 1);
             }
             if (mmPos.length <= mmThreshold) {
               const mit = calculateMitScore(guide, protospacer, mmPos);
-              const cfd = calculateCfdScore(guide, protospacer, pamSeq);
+              const cfd = pamLocked ? calculateCfdScore(guide, protospacer, pamSeq) : 0.0;
               let tier = "Low";
-              if (mmPos.length === 0 || cfd >= 0.50 || mit >= 50.0) tier = "High";
-              else if (cfd >= 0.10 || mit >= 20.0) tier = "Medium";
+              if (pamLocked) {
+                if (mmPos.length === 0 || cfd >= 0.50 || mit >= 50.0) tier = "High";
+                else if (cfd >= 0.10 || mit >= 20.0) tier = "Medium";
+              }
 
               hits.push({
                 target_name: rec.header,
@@ -3545,6 +3713,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
                 strand: "+",
                 sequence: protospacer,
                 pam_sequence: pamSeq,
+                pam_locked: pamLocked,
                 mismatches: mmPos.length,
                 mismatch_positions: mmPos,
                 mit_score: mit,
@@ -3562,18 +3731,21 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
           const rcProtospacer = rcWindow.substring(0, 20);
           const rcPam = rcWindow.substring(20, windowLen);
 
-          if (isPamMatch(rcPam, pam)) {
-            totalPamSites++;
+          const pamLocked = isPamMatch(rcPam, pam);
+          if (pamLocked || ignorePam) {
+            if (pamLocked) totalPamSites++;
             const mmPos = [];
             for (let j = 0; j < 20; j++) {
               if (guide[j] !== rcProtospacer[j]) mmPos.push(j + 1);
             }
             if (mmPos.length <= mmThreshold) {
               const mit = calculateMitScore(guide, rcProtospacer, mmPos);
-              const cfd = calculateCfdScore(guide, rcProtospacer, rcPam);
+              const cfd = pamLocked ? calculateCfdScore(guide, rcProtospacer, rcPam) : 0.0;
               let tier = "Low";
-              if (mmPos.length === 0 || cfd >= 0.50 || mit >= 50.0) tier = "High";
-              else if (cfd >= 0.10 || mit >= 20.0) tier = "Medium";
+              if (pamLocked) {
+                if (mmPos.length === 0 || cfd >= 0.50 || mit >= 50.0) tier = "High";
+                else if (cfd >= 0.10 || mit >= 20.0) tier = "Medium";
+              }
 
               hits.push({
                 target_name: rec.header,
@@ -3582,6 +3754,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
                 strand: "-",
                 sequence: rcProtospacer,
                 pam_sequence: rcPam,
+                pam_locked: pamLocked,
                 mismatches: mmPos.length,
                 mismatch_positions: mmPos,
                 mit_score: mit,
@@ -3630,7 +3803,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Aligning...</span>';
       updateJobStatusUI("RUNNING", 20, "Extracting candidate protospacer locks...");
 
-      if (isBackendConnected) {
+      if (isBackendConnected && !PamScanModule.isPamFreeMode()) {
         try {
           const payload = {
             grna_sequence: grna,
@@ -3662,7 +3835,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       setTimeout(() => {
         updateJobStatusUI("RUNNING", 65, "Scanning PAM sites & computing MIT/CFD biophysical scores...");
         setTimeout(() => {
-          const result = runClientSideAlignment(grna, pam, mm, fasta);
+          const result = runClientSideAlignment(grna, pam, mm, fasta, PamScanModule.isPamFreeMode());
           scanShiftedNeighbors(grna, pam, fasta);
           cachedHits = result.hits;
           allUnfilteredHits = [...cachedHits];
@@ -3982,6 +4155,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       if (typeof updateMismatchChipCounts === 'function') updateMismatchChipCounts(cachedHits);
       if (typeof updateActiveRunNoteDisplay === 'function') updateActiveRunNoteDisplay();
       if (typeof updatePamEndingBreakdown === 'function') updatePamEndingBreakdown(cachedHits);
+      if (typeof PamScanModule !== 'undefined') PamScanModule.updateDiagnosticComparison();
       if (typeof updateMismatchPositionHeatmap === 'function') updateMismatchPositionHeatmap(cachedHits);
       document.getElementById('resultsSection').classList.remove('hidden');
 
@@ -4310,8 +4484,8 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
                 <span class="text-amber-400 font-black mx-0.5 text-[9px]" title="Cas9 Cleavage Site (3 bp upstream of PAM)">✂</span>
                 ${seedPart2}
               </span>
-              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-purple-500/20 text-dna-purple border border-purple-500/40 font-bold text-[11px]" title="PAM Motif">
-                ${hit.pam_sequence}
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded ${hit.pam_locked === false ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-purple-500/20 text-dna-purple border-purple-500/40'} border font-bold text-[11px]" title="${hit.pam_locked === false ? 'Hidden look-alike: matches key without active PAM clasp' : 'Valid PAM Motif'}">
+                ${hit.pam_sequence}${hit.pam_locked === false ? ' <span class="ml-1 text-[8px] uppercase opacity-90">(No PAM)</span>' : ''}
               </span>
             </div>
           </td>
@@ -4708,6 +4882,9 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
     // ========================================================================
     function updateGripStrengthMeter(seq) {
       const cleanSeq = (seq || '').toUpperCase().replace(/[^ACGT]/g, '');
+      if (typeof DinucleotideStabilityModule !== 'undefined') {
+        DinucleotideStabilityModule.update(cleanSeq);
+      }
       const len = cleanSeq.length;
       const gcCount = (cleanSeq.match(/[GC]/g) || []).length;
       const gcPct = len > 0 ? Math.round((gcCount / len) * 100) : 0;
@@ -7954,6 +8131,605 @@ ${cachedHits.length > 10 ? `*... and ${cachedHits.length - 10} additional hit(s)
       renderSessionLogList();
       showToast("Cleared session change log.");
     }
+
+    // ========================================================================
+    // MODULE 1: PAM-FREE VS. PAM-LOCKED DIAGNOSTIC COMPARISON
+    // ========================================================================
+    const PamScanModule = (() => {
+      let ignorePamMode = false;
+
+      function isPamFreeMode() {
+        return ignorePamMode;
+      }
+
+      function syncToggleUI() {
+        const lockedBtn = document.getElementById('pamModeLockedBtn');
+        const freeBtn = document.getElementById('pamModeFreeBtn');
+        const icon = document.getElementById('pamModeToggleIcon');
+        const inlineReadout = document.getElementById('pamFreeInlineReadout');
+        const diagBadge = document.getElementById('pamDiagModeBadge');
+        const switchBtnText = document.getElementById('pamDiagQuickSwitchText');
+
+        if (lockedBtn && freeBtn) {
+          if (ignorePamMode) {
+            lockedBtn.className = "px-2 py-1 rounded-md text-slate-400 hover:text-emerald-300 border border-transparent transition";
+            freeBtn.className = "px-2 py-1 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 transition";
+            if (icon) icon.className = "fa-solid fa-unlock text-amber-400 text-[10px]";
+          } else {
+            lockedBtn.className = "px-2 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition";
+            freeBtn.className = "px-2 py-1 rounded-md text-slate-400 hover:text-amber-300 border border-transparent transition";
+            if (icon) icon.className = "fa-solid fa-lock text-emerald-400 text-[10px]";
+          }
+        }
+
+        if (inlineReadout && inlineReadout.firstElementChild) {
+          inlineReadout.firstElementChild.textContent = ignorePamMode
+            ? "Diagnostic Ignore-PAM scan enabled (all 20-nt matches shown)."
+            : "Strict PAM lock active.";
+        }
+
+        if (diagBadge) {
+          if (ignorePamMode) {
+            diagBadge.className = "px-2 py-0.2 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase tracking-wider";
+            diagBadge.textContent = "Ignore PAM (Diagnostic)";
+          } else {
+            diagBadge.className = "px-2 py-0.2 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase tracking-wider";
+            diagBadge.textContent = "PAM-Locked Active";
+          }
+        }
+
+        if (switchBtnText) {
+          switchBtnText.textContent = ignorePamMode ? "Restore Strict PAM Lock" : "Switch to Ignore PAM";
+        }
+      }
+
+      function setMode(enableIgnorePam, autoRun = true) {
+        ignorePamMode = Boolean(enableIgnorePam);
+        syncToggleUI();
+
+        if (typeof logSessionCheckpoint === 'function') {
+          logSessionCheckpoint(
+            'tune',
+            'pam',
+            ignorePamMode ? 'enabled Ignore-PAM diagnostic scan' : 'restored strict PAM-locked mode',
+            ignorePamMode ? 'Scanning FASTA for hidden look-alikes without PAM constraint' : 'Enforcing canonical PAM clasp requirement'
+          );
+        }
+
+        const resultsVisible = !document.getElementById('resultsSection')?.classList.contains('hidden');
+        if (autoRun && (resultsVisible || cachedHits.length > 0)) {
+          submitAlignmentJob();
+        } else {
+          updateDiagnosticComparison();
+        }
+      }
+
+      function toggleModeAndRun() {
+        setMode(!ignorePamMode, true);
+      }
+
+      function updateDiagnosticComparison() {
+        const grna = (document.getElementById('grnaInput')?.value || '').trim().toUpperCase();
+        const pam = document.getElementById('pamSelect')?.value || 'NGG';
+        const mm = parseInt(document.getElementById('mismatchRange')?.value, 10) || 3;
+        const fasta = (document.getElementById('targetFasta')?.value || '').trim() || SAMPLE_CH19;
+
+        if (grna.length !== 20 || !/^[ACGT]{20}$/.test(grna)) return;
+
+        const lockedRes = runClientSideAlignment(grna, pam, mm, fasta, false);
+        const freeRes = runClientSideAlignment(grna, pam, mm, fasta, true);
+
+        const lockedCount = lockedRes.hits.length;
+        const freeCount = freeRes.hits.length;
+        const hiddenCount = Math.max(0, freeCount - lockedCount);
+        const hiddenExact = freeRes.hits.filter(h => !h.pam_locked && h.mismatches === 0).length;
+
+        const elLocked = document.getElementById('pamLockedCountVal');
+        const elFree = document.getElementById('pamFreeCountVal');
+        const elHidden = document.getElementById('pamHiddenCountVal');
+        const elExplain = document.getElementById('pamDiagExplainText');
+        const elDelta = document.getElementById('pamFreeDeltaBadge');
+
+        if (elLocked) elLocked.textContent = lockedCount;
+        if (elFree) elFree.textContent = freeCount;
+        if (elHidden) elHidden.textContent = hiddenCount;
+
+        if (elDelta) {
+          if (hiddenCount > 0) {
+            elDelta.textContent = `+${hiddenCount} hidden`;
+            elDelta.classList.remove('hidden');
+          } else {
+            elDelta.textContent = '0 hidden';
+            elDelta.classList.remove('hidden');
+          }
+        }
+
+        if (elExplain) {
+          if (hiddenCount === 0) {
+            elExplain.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Turning off the <strong>${pam}</strong> PAM lock reveals <strong>0 additional look-alikes</strong> within ${mm} mismatches. All sequence matches already sit next to a valid PAM tag.`;
+          } else {
+            elExplain.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> Turning off the <strong>${pam}</strong> PAM lock reveals <strong>${hiddenCount} hidden look-alike site${hiddenCount === 1 ? '' : 's'}</strong>${hiddenExact > 0 ? ` (including <strong>${hiddenExact} exact 20/20 match${hiddenExact === 1 ? '' : 'es'}</strong>)` : ''} in the FASTA DNA. Normal Cas9 cannot cut these unless a mutation creates a valid PAM clasp.`;
+          }
+        }
+
+        syncToggleUI();
+      }
+
+      return {
+        isPamFreeMode,
+        setMode,
+        toggleModeAndRun,
+        updateDiagnosticComparison,
+        syncToggleUI
+      };
+    })();
+
+    // ========================================================================
+    // MODULE 2: 20-NT DINUCLEOTIDE BOND STABILITY VISUALIZER (19 LINKS)
+    // ========================================================================
+    const DinucleotideStabilityModule = (() => {
+      function isGC(ch) {
+        return ch === 'G' || ch === 'C';
+      }
+
+      function classifyPair(a, b) {
+        const aGC = isGC(a);
+        const bGC = isGC(b);
+        if (aGC && bGC) return 'strong';
+        if (!aGC && !bGC) return 'weak';
+        return 'mixed';
+      }
+
+      function update(rawSeq) {
+        const cleanSeq = (rawSeq || '').toUpperCase().replace(/[^ACGT]/g, '');
+        const bar = document.getElementById('dinucleotideBridgeBar');
+        const badge = document.getElementById('dinucleotideBadge');
+        const badgeText = document.getElementById('dinucleotideBadgeText');
+        const readoutText = document.getElementById('dinucleotideReadoutText');
+        const readoutIcon = document.getElementById('dinucleotideReadoutIcon');
+        const elStrong = document.getElementById('diStrongCount');
+        const elMixed = document.getElementById('diMixedCount');
+        const elWeak = document.getElementById('diWeakCount');
+        const elSeedScore = document.getElementById('diSeedScoreText');
+
+        if (!bar) return;
+
+        // Tailwind doesn't have grid-cols-19 by default; enforce inline 19 columns cleanly
+        bar.style.display = 'grid';
+        bar.style.gridTemplateColumns = 'repeat(19, minmax(0, 1fr))';
+        bar.innerHTML = '';
+
+        if (cleanSeq.length < 2) {
+          if (elStrong) elStrong.textContent = '0';
+          if (elMixed) elMixed.textContent = '0';
+          if (elWeak) elWeak.textContent = '0';
+          if (elSeedScore) elSeedScore.textContent = '0%';
+          if (badgeText) badgeText.textContent = 'Waiting for 20-nt Key';
+          if (readoutText) readoutText.textContent = 'Enter a 20-letter (A, T, C, G) protospacer sequence to inspect neighboring dinucleotide bond strength.';
+          return;
+        }
+
+        let strongCount = 0;
+        let mixedCount = 0;
+        let weakCount = 0;
+        let rightSeedScore = 0;
+        let rightSeedMax = 0;
+        let rightWeakCount = 0;
+        let rightStrongCount = 0;
+
+        for (let i = 0; i < 19; i++) {
+          const left = cleanSeq[i] || '';
+          const right = cleanSeq[i + 1] || '';
+          const pairStr = (left && right) ? `${left}${right}` : '--';
+          const isSeedLink = (i >= 11); // Links 12..19 connect positions 12-20 (seed/PAM edge)
+
+          let cls = 'empty';
+          let bgBar = 'bg-slate-800 border-slate-700';
+          let textColor = 'text-slate-600';
+          let barHeight = 'h-2';
+          let bondDesc = 'Incomplete';
+
+          if (left && right) {
+            cls = classifyPair(left, right);
+            if (cls === 'strong') {
+              strongCount++;
+              bgBar = 'bg-emerald-500 border-emerald-400 shadow-sm shadow-emerald-500/30';
+              textColor = 'text-emerald-300';
+              barHeight = 'h-5';
+              bondDesc = 'Strong G/C link (3 H-bonds)';
+              if (isSeedLink) { rightSeedScore += 2; rightStrongCount++; }
+            } else if (cls === 'mixed') {
+              mixedCount++;
+              bgBar = 'bg-dna-cyan/80 border-cyan-400/60';
+              textColor = 'text-cyan-300';
+              barHeight = 'h-3.5';
+              bondDesc = 'Mixed G/C+A/T link (moderate stability)';
+              if (isSeedLink) { rightSeedScore += 1; }
+            } else {
+              weakCount++;
+              bgBar = 'bg-amber-500/80 border-amber-400';
+              textColor = 'text-amber-300';
+              barHeight = 'h-2';
+              bondDesc = 'Weak A/T link (2 H-bonds, flexible/slippery)';
+              if (isSeedLink) { rightWeakCount++; }
+            }
+            if (isSeedLink) rightSeedMax += 2;
+          }
+
+          const stepEl = document.createElement('div');
+          stepEl.className = `flex flex-col items-center justify-end space-y-0.5 ${i === 11 ? 'border-l border-amber-400/60 pl-0.5' : ''}`;
+          stepEl.title = `Link ${i + 1} (pos ${i + 1}-${i + 2}): ${pairStr} • ${bondDesc}${isSeedLink ? ' [Right Seed End]' : ''}`;
+          stepEl.innerHTML = `
+            <span class="text-[8px] font-mono font-bold ${textColor} leading-none">${pairStr}</span>
+            <div class="w-full ${barHeight} rounded-sm border ${bgBar} transition-all duration-300"></div>
+          `;
+          bar.appendChild(stepEl);
+        }
+
+        if (elStrong) elStrong.textContent = strongCount;
+        if (elMixed) elMixed.textContent = mixedCount;
+        if (elWeak) elWeak.textContent = weakCount;
+
+        const seedPct = rightSeedMax > 0 ? Math.round((rightSeedScore / rightSeedMax) * 100) : 0;
+        if (elSeedScore) {
+          elSeedScore.textContent = `${seedPct}%`;
+          elSeedScore.className = seedPct >= 60 ? 'text-emerald-400 font-bold' : (seedPct <= 35 ? 'text-amber-400 font-bold' : 'text-dna-cyan font-bold');
+        }
+
+        if (cleanSeq.length < 20) {
+          badge.className = "px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-800 text-slate-300 border border-slate-700 uppercase tracking-wide flex items-center space-x-1";
+          badgeText.textContent = `${cleanSeq.length}/20 nt Entered`;
+          readoutIcon.className = "fa-solid fa-circle-info text-slate-400 mt-0.5 text-xs";
+          readoutText.textContent = `Showing ${cleanSeq.length - 1} of 19 dinucleotide links. Complete all 20 nucleotides (A, T, C, G) for full seed stability scoring.`;
+          return;
+        }
+
+        if (seedPct >= 60 && rightWeakCount <= 1) {
+          badge.className = "px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 uppercase tracking-wide flex items-center space-x-1";
+          badgeText.textContent = "Right End Grips Tightly";
+          readoutIcon.className = "fa-solid fa-anchor text-emerald-400 mt-0.5 text-xs";
+          readoutText.innerHTML = `<strong class="text-emerald-300">Tight Right-End Grip (${seedPct}% seed bond strength):</strong> Strong G/C dinucleotide bridges near the PAM edge (${rightStrongCount} pure G/C pairs) anchor Cas9 firmly onto the DNA helix.`;
+        } else if (seedPct <= 35 || rightWeakCount >= 4) {
+          badge.className = "px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase tracking-wide flex items-center space-x-1";
+          badgeText.textContent = "Right End Slips Easily";
+          readoutIcon.className = "fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 text-xs";
+          readoutText.innerHTML = `<strong class="text-amber-300">Loose Right-End Grip (${seedPct}% seed bond strength):</strong> Weak A/T pairs dominate the PAM-side seed end (${rightWeakCount} pure A/T bridges), making the key easier to slip or melt during unwinding.`;
+        } else {
+          badge.className = "px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-dna-cyan/20 text-dna-cyan border border-dna-cyan/40 uppercase tracking-wide flex items-center space-x-1";
+          badgeText.textContent = "Balanced Bond Links";
+          readoutIcon.className = "fa-solid fa-circle-check text-dna-cyan mt-0.5 text-xs";
+          readoutText.innerHTML = `<strong class="text-dna-cyan">Steady Right-End Stability (${seedPct}% seed bond strength):</strong> Balanced mix of ${strongCount} strong G/C, ${mixedCount} mixed, and ${weakCount} flexible A/T links supports reliable target locking.`;
+        }
+      }
+
+      return { update };
+    })();
+
+    // ========================================================================
+    // MODULE 3: MULTI-KEY BATCH QUEUE RUNNER (UP TO 10 PROTOSPACERS)
+    // ========================================================================
+    const BatchQueueModule = (() => {
+      const MAX_KEYS = 10;
+
+      function toggleDrawer(open) {
+        const drawer = document.getElementById('batchQueueDrawer');
+        const backdrop = document.getElementById('batchQueueBackdrop');
+        if (!drawer || !backdrop) return;
+
+        if (open) {
+          drawer.classList.remove('translate-x-full');
+          backdrop.classList.remove('hidden');
+          syncMetaHint();
+          validateInput();
+        } else {
+          drawer.classList.add('translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+
+      function syncMetaHint() {
+        const hint = document.getElementById('batchQueueActiveSettingsHint');
+        if (!hint) return;
+        const pam = document.getElementById('pamSelect')?.value || 'NGG';
+        const mm = document.getElementById('mismatchRange')?.value || '3';
+        const ignorePam = typeof PamScanModule !== 'undefined' && PamScanModule.isPamFreeMode();
+        hint.textContent = `PAM: ${ignorePam ? 'IGNORE' : pam} | MM: ≤${mm}`;
+      }
+
+      function parseLines() {
+        const raw = document.getElementById('batchQueueInput')?.value || '';
+        const lines = raw.split(/\r?\n/).map(l => l.trim().toUpperCase()).filter(Boolean);
+        const valid = [];
+        const invalid = [];
+
+        lines.forEach((line, idx) => {
+          if (/^[ACGT]{20}$/.test(line)) {
+            if (!valid.includes(line)) {
+              valid.push(line);
+            }
+          } else {
+            invalid.push({ lineNum: idx + 1, value: line, len: line.length });
+          }
+        });
+
+        return { totalLines: lines.length, valid, invalid };
+      }
+
+      function validateInput() {
+        const { valid, invalid } = parseLines();
+        const badge = document.getElementById('batchQueueValidCountBadge');
+        const msg = document.getElementById('batchQueueValidationMsg');
+
+        const cappedCount = Math.min(valid.length, MAX_KEYS);
+        if (badge) badge.textContent = `${cappedCount}/${MAX_KEYS} keys`;
+
+        if (msg && msg.firstElementChild) {
+          if (valid.length > MAX_KEYS) {
+            msg.firstElementChild.innerHTML = `<span class="text-amber-300">More than 10 keys entered — top ${MAX_KEYS} will be queued.</span>`;
+          } else if (invalid.length > 0) {
+            const firstBad = invalid[0];
+            msg.firstElementChild.innerHTML = `<span class="text-rose-400">Line ${firstBad.lineNum} invalid (${firstBad.len} chars; must be exact 20 nt of A, T, C, G).</span>`;
+          } else {
+            msg.firstElementChild.innerHTML = `<span class="text-emerald-400">${valid.length} valid 20-nt A/T/C/G key${valid.length === 1 ? '' : 's'} queued.</span>`;
+          }
+        }
+        syncMetaHint();
+      }
+
+      function loadDemoKeys() {
+        const ta = document.getElementById('batchQueueInput');
+        if (!ta) return;
+        const activeGrna = (document.getElementById('grnaInput')?.value || '').trim().toUpperCase();
+        const demoList = [
+          /^[ACGT]{20}$/.test(activeGrna) ? activeGrna : "GAGTCCGAGCAGAAGAAGAA",
+          "GGTGAGTGAGTGTGTGCGTG",
+          "GGAATCCCTTCTGCAGCACC",
+          "GACCCCCTCCACCCCGCCTC"
+        ];
+        const unique = [...new Set(demoList)];
+        ta.value = unique.join('\n');
+        validateInput();
+        showToast(`Loaded ${unique.length} sample 20-nt protospacer keys.`);
+      }
+
+      function scoreBatchEntry(seq, hits) {
+        const exactHits = hits.filter(h => h.mismatches === 0).length;
+        const offTargets = hits.filter(h => h.mismatches > 0);
+        const offTargetCount = offTargets.length;
+        const highRiskOffTargets = offTargets.filter(h => h.cleavage_tier === "High").length;
+        const medRiskOffTargets = offTargets.filter(h => h.cleavage_tier === "Medium").length;
+        const maxOffCfd = offTargets.length > 0 ? Math.max(...offTargets.map(h => h.cfd_score)) : 0.0;
+
+        // Cleanest fit rank score (higher = cleaner & safer)
+        // Prefer: exactly 1 exact hit, 0 high-risk off-targets, 0 med-risk off-targets, fewest total off-targets
+        let rankScore = 0;
+        if (exactHits === 1) rankScore += 1000;
+        else if (exactHits > 1) rankScore += 350 - (exactHits * 50); // repeated on-target penalty
+        else rankScore -= 500; // no exact on-target match in FASTA
+
+        rankScore -= (highRiskOffTargets * 250);
+        rankScore -= (medRiskOffTargets * 75);
+        rankScore -= (offTargetCount * 10);
+        rankScore -= Math.round(maxOffCfd * 100);
+
+        let verdict = "Cleanest Fit";
+        let verdictClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/40";
+
+        if (exactHits === 0) {
+          verdict = "No Exact Match";
+          verdictClass = "bg-slate-800 text-slate-400 border-slate-700";
+        } else if (highRiskOffTargets > 0 || exactHits > 1) {
+          verdict = exactHits > 1 ? "Repeated / Risky" : "High Off-Target Risk";
+          verdictClass = "bg-rose-500/20 text-rose-300 border-rose-500/40";
+        } else if (medRiskOffTargets > 0 || offTargetCount > 2) {
+          verdict = "Moderate Risk";
+          verdictClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        }
+
+        return {
+          seq,
+          exactHits,
+          offTargetCount,
+          highRiskOffTargets,
+          maxOffCfd,
+          rankScore,
+          verdict,
+          verdictClass
+        };
+      }
+
+      function runBatch() {
+        const { valid, invalid } = parseLines();
+        if (valid.length === 0) {
+          alert("Please enter at least one valid 20-letter (A, T, C, G) protospacer sequence.");
+          return;
+        }
+        if (invalid.length > 0) {
+          showToast(`Skipped ${invalid.length} invalid line(s); running ${Math.min(valid.length, MAX_KEYS)} valid 20-nt keys.`);
+        }
+
+        const queue = valid.slice(0, MAX_KEYS);
+        const pam = document.getElementById('pamSelect')?.value || 'NGG';
+        const mm = parseInt(document.getElementById('mismatchRange')?.value, 10) || 3;
+        const fasta = (document.getElementById('targetFasta')?.value || '').trim() || SAMPLE_CH19;
+        const ignorePam = typeof PamScanModule !== 'undefined' && PamScanModule.isPamFreeMode();
+
+        const t0 = performance.now();
+        const evaluated = queue.map(seq => {
+          const res = runClientSideAlignment(seq, pam, mm, fasta, ignorePam);
+          return scoreBatchEntry(seq, res.hits);
+        });
+
+        evaluated.sort((a, b) => b.rankScore - a.rankScore);
+        const elapsed = (performance.now() - t0).toFixed(1);
+
+        const tbody = document.getElementById('batchQueueResultsBody');
+        const meta = document.getElementById('batchQueueRunMeta');
+        if (meta) meta.textContent = `${evaluated.length} keys ranked in ${elapsed} ms`;
+        if (!tbody) return;
+
+        tbody.innerHTML = '';
+        evaluated.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-slate-800/60 transition";
+          tr.innerHTML = `
+            <td class="px-3 py-2.5 font-bold ${idx === 0 ? 'text-emerald-400' : 'text-slate-400'}">#${idx + 1}</td>
+            <td class="px-3 py-2.5 text-brand-300 font-bold tracking-wider">${row.seq}</td>
+            <td class="px-2 py-2.5 text-center ${row.exactHits === 1 ? 'text-emerald-400 font-bold' : (row.exactHits > 1 ? 'text-rose-400 font-bold' : 'text-slate-500')}">${row.exactHits}</td>
+            <td class="px-2 py-2.5 text-center text-slate-300">${row.offTargetCount}</td>
+            <td class="px-2 py-2.5 text-center ${row.highRiskOffTargets > 0 ? 'text-rose-400 font-bold' : 'text-slate-500'}">${row.highRiskOffTargets}</td>
+            <td class="px-3 py-2.5 font-sans">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${row.verdictClass} whitespace-nowrap">
+                ${row.verdict}
+              </span>
+            </td>
+            <td class="px-2 py-2.5 text-center font-sans">
+              <button
+                type="button"
+                onclick="BatchQueueModule.loadKey('${row.seq}')"
+                class="px-2 py-1 rounded bg-slate-800 hover:bg-brand-600 text-dna-cyan hover:text-white border border-slate-700 text-[10px] font-bold transition"
+                title="Load this key into the main analyzer"
+              >
+                Use
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        if (typeof logSessionCheckpoint === 'function') {
+          logSessionCheckpoint('run', 'batch', `ran batch queue for ${evaluated.length} keys`, `Top ranked key: ${evaluated[0].seq} (${evaluated[0].verdict})`);
+        }
+        showToast(`Ranked ${evaluated.length} protospacer keys in ${elapsed} ms!`);
+      }
+
+      function loadKey(seq) {
+        const input = document.getElementById('grnaInput');
+        if (!input) return;
+        input.value = seq;
+        handleGrnaInput(input);
+        toggleDrawer(false);
+        submitAlignmentJob();
+        showToast(`Loaded & running key: ${seq}`);
+      }
+
+      return {
+        toggleDrawer,
+        validateInput,
+        loadDemoKeys,
+        runBatch,
+        loadKey
+      };
+    })();
+
+    // ========================================================================
+    // MODULE 4: PROJECT BUILD VERSION STAMP & FEATURE CHANGELOG MODAL
+    // ========================================================================
+    const BuildChangelogModule = (() => {
+      const BUILD_INFO = {
+        version: "v2.4.0",
+        buildDate: "2026-12-01",
+        branch: "main",
+        files: ["index.html", "app/static/index.html", "docs/index.html"],
+        features: [
+          {
+            commit: "feat(alignment): add PAM-locked vs PAM-free scan toggle",
+            moduleName: "PamScanModule",
+            summary: "Adds a live PAM-Locked vs. Ignore PAM diagnostic switch showing hidden look-alike sequences lacking an active PAM clasp."
+          },
+          {
+            commit: "feat(analysis): add 20-nt dinucleotide bond stability visualizer",
+            moduleName: "DinucleotideStabilityModule",
+            summary: "Renders a 19-step adjacent dinucleotide bridge bar classifying strong G/C vs. weak A/T links and evaluating right-end seed grip."
+          },
+          {
+            commit: "feat(batch): add multi-protospacer batch queue runner",
+            moduleName: "BatchQueueModule",
+            summary: "Adds a drawer to queue up to 10 valid 20-nt (A, T, C, G) protospacers, scan them against the active FASTA, and rank cleanly from safest to riskiest."
+          },
+          {
+            commit: "feat(ui): add project build version stamp and feature changelog modal",
+            moduleName: "BuildChangelogModule",
+            summary: "Adds live build stamp in the footer alongside this release tracker with modified files and ready-to-run Git commands."
+          }
+        ]
+      };
+
+      function renderModalContent() {
+        const listEl = document.getElementById('buildChangelogFeaturesList');
+        const filesEl = document.getElementById('buildChangelogFilesList');
+        const gitEl = document.getElementById('buildChangelogGitSnippet');
+
+        if (listEl) {
+          listEl.innerHTML = '';
+          BUILD_INFO.features.forEach((f, i) => {
+            const card = document.createElement('div');
+            card.className = "p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1";
+            card.innerHTML = `
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono font-bold text-purple-300 text-[11px]">${i + 1}. ${f.commit}</span>
+                <span class="px-1.5 py-0.2 rounded bg-dna-cyan/15 text-dna-cyan border border-dna-cyan/30 font-mono text-[9px] font-bold">${f.moduleName}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">${f.summary}</p>
+            `;
+            listEl.appendChild(card);
+          });
+        }
+
+        if (filesEl) {
+          filesEl.innerHTML = BUILD_INFO.files.map(fn =>
+            `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-200">${fn}</span>`
+          ).join('');
+        }
+
+        if (gitEl) {
+          const filesArg = BUILD_INFO.files.join(' ');
+          const commitBlock = BUILD_INFO.features.map(f =>
+            `git add ${filesArg}\ngit commit -m "${f.commit}"`
+          ).join('\n\n');
+          gitEl.textContent = `${commitBlock}\n\ngit push origin ${BUILD_INFO.branch}`;
+        }
+      }
+
+      function openModal() {
+        const modal = document.getElementById('buildChangelogModal');
+        if (!modal) return;
+        renderModalContent();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('buildChangelogModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function copyAllGitCommands() {
+        const gitEl = document.getElementById('buildChangelogGitSnippet');
+        const txt = gitEl ? gitEl.textContent : '';
+        if (!txt) return;
+        navigator.clipboard.writeText(txt).then(() => {
+          showToast("Copied Git add/commit/push workflow to clipboard!");
+        }).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast("Copied Git commands to clipboard!");
+        });
+      }
+
+      return {
+        BUILD_INFO,
+        openModal,
+        closeModal,
+        copyAllGitCommands
+      };
+    })();
 </script>
   <!-- Feature 4: Local "Recent Runs" Comparison Drawer Backdrop -->
   <div id="recentRunsBackdrop" onclick="toggleRecentRunsDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
@@ -8065,6 +8841,178 @@ ${cachedHits.length > 10 ? `*... and ${cachedHits.length - 10} additional hit(s)
     <!-- Log List -->
     <div id="sessionLogList" class="flex-1 overflow-y-auto p-4 space-y-2.5">
       <!-- Dynamically populated timeline cards -->
+    </div>
+  </div>
+
+  <!-- Feature 3 (Commit 3): Multi-Key Batch Queue Drawer Backdrop -->
+  <div id="batchQueueBackdrop" onclick="BatchQueueModule.toggleDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+
+  <!-- Feature 3 (Commit 3): Multi-Key Batch Queue Drawer Panel -->
+  <div id="batchQueueDrawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[560px] bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-dna-cyan/20 border border-dna-cyan/40 text-dna-cyan flex items-center justify-center text-sm">
+          <i class="fa-solid fa-list-check"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+            <span>Multi-Key Batch Queue Runner</span>
+            <span id="batchQueueValidCountBadge" class="px-2 py-0.2 text-[10px] font-bold rounded-full bg-dna-cyan/20 text-dna-cyan border border-dna-cyan/30 font-mono">0/10 keys</span>
+          </h3>
+          <p class="text-[11px] text-slate-400">Rank up to 10 different 20-nt (A, T, C, G) keys from cleanest to riskiest</p>
+        </div>
+      </div>
+      <button type="button" onclick="BatchQueueModule.toggleDrawer(false)" class="text-slate-400 hover:text-white text-lg p-1 transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Input & Queue Controls -->
+    <div class="p-4 border-b border-slate-800 bg-slate-950/50 space-y-2.5">
+      <div class="flex items-center justify-between text-xs">
+        <label for="batchQueueInput" class="font-semibold text-slate-200 flex items-center space-x-1.5">
+          <i class="fa-solid fa-keyboard text-dna-cyan text-[11px]"></i>
+          <span>20-Letter Protospacer Queue (1 per line, max 10)</span>
+        </label>
+        <button
+          type="button"
+          onclick="BatchQueueModule.loadDemoKeys()"
+          class="text-[11px] text-dna-cyan hover:text-white px-2 py-0.5 rounded bg-slate-800 border border-slate-700 transition font-medium"
+        >
+          Load Sample Keys
+        </button>
+      </div>
+
+      <textarea
+        id="batchQueueInput"
+        rows="5"
+        oninput="BatchQueueModule.validateInput()"
+        placeholder="GAGTCCGAGCAGAAGAAGAA&#10;GGTGAGTGAGTGTGTGCGTG&#10;GGAATCCCTTCTGCAGCACC"
+        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs mono text-brand-400 uppercase placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-dna-cyan transition"
+      ></textarea>
+
+      <div id="batchQueueValidationMsg" class="text-[11px] text-slate-400 flex items-center justify-between gap-2">
+        <span>Strict 20-letter (A, T, C, G) rule enforced per line.</span>
+        <span id="batchQueueActiveSettingsHint" class="font-mono text-[10px] text-slate-500">PAM: NGG | MM: &le;3</span>
+      </div>
+
+      <button
+        type="button"
+        id="runBatchQueueBtn"
+        onclick="BatchQueueModule.runBatch()"
+        class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-dna-cyan hover:from-brand-500 hover:to-cyan-400 text-white text-xs font-bold shadow-lg shadow-brand-500/20 transition flex items-center justify-center space-x-2"
+      >
+        <i class="fa-solid fa-play"></i>
+        <span>Run Batch Against Active FASTA</span>
+      </button>
+    </div>
+
+    <!-- Ranked Batch Summary Table -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-3">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-bold text-slate-300 uppercase tracking-wider text-[11px]">Ranked Fit Summary (Cleanest &rarr; Riskiest)</span>
+        <span id="batchQueueRunMeta" class="text-[10px] text-slate-500 font-mono">Not run yet</span>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/70">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800 text-[10px]">
+            <tr>
+              <th class="px-3 py-2.5">Rank</th>
+              <th class="px-3 py-2.5">20-nt Key</th>
+              <th class="px-2 py-2.5 text-center">Exact</th>
+              <th class="px-2 py-2.5 text-center">Off-Tgt</th>
+              <th class="px-2 py-2.5 text-center">High Risk</th>
+              <th class="px-3 py-2.5">Verdict</th>
+              <th class="px-2 py-2.5 text-center">Load</th>
+            </tr>
+          </thead>
+          <tbody id="batchQueueResultsBody" class="divide-y divide-slate-800/60 font-mono text-[11px]">
+            <tr>
+              <td colspan="7" class="px-4 py-8 text-center text-slate-500 font-sans">
+                Paste up to 10 valid 20-letter (A, T, C, G) keys above and click <strong>Run Batch</strong> to rank them.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature 4 (Commit 4): What's New in This Build & Git Change Tracker Modal -->
+  <div id="buildChangelogModal" onclick="if(event.target === this) BuildChangelogModule.closeModal()" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 bg-slate-950/70 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center">
+            <i class="fa-solid fa-code-branch"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+              <span>What's New in This Build</span>
+              <span class="px-2 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-bold">v2.4.0</span>
+            </h3>
+            <p class="text-[11px] text-slate-400">Modular release changelog, tracked files, and Git commit workflow</p>
+          </div>
+        </div>
+        <button type="button" onclick="BuildChangelogModule.closeModal()" class="text-slate-400 hover:text-white text-lg p-1 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- Feature & Commit Modules List -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center space-x-1.5">
+            <i class="fa-solid fa-cubes text-dna-cyan"></i>
+            <span>Upgraded Modules & Feature Commits</span>
+          </div>
+          <div id="buildChangelogFeaturesList" class="space-y-2">
+            <!-- Populated dynamically by BuildChangelogModule -->
+          </div>
+        </div>
+
+        <!-- Tracked Files -->
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center space-x-1.5">
+            <i class="fa-solid fa-file-code text-emerald-400"></i>
+            <span>Synchronized Target Files</span>
+          </div>
+          <div id="buildChangelogFilesList" class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Ready-to-Use Git Commands -->
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center space-x-1.5">
+              <i class="fa-brands fa-git-alt text-purple-400"></i>
+              <span>Ready-to-Use Git Release Commands</span>
+            </span>
+            <button
+              type="button"
+              onclick="BuildChangelogModule.copyAllGitCommands()"
+              class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold transition flex items-center space-x-1"
+            >
+              <i class="fa-solid fa-copy"></i>
+              <span>Copy All Commands</span>
+            </button>
+          </div>
+          <pre id="buildChangelogGitSnippet" class="p-3 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/70 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Environment: <strong class="text-slate-200 font-mono" id="buildEnvStamp">Static / FastAPI Dual-Sync</strong></span>
+        <button type="button" onclick="BuildChangelogModule.closeModal()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 </body>
