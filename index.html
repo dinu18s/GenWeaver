@@ -126,6 +126,19 @@
           <i class="fa-solid fa-list-check text-dna-cyan"></i>
           <span>Batch Test Multiple Keys</span>
         </button>
+
+        <!-- Feature 4 (Commit 4): Release & Commit Log Drawer Button -->
+        <button 
+          type="button"
+          onclick="ReleaseManifestModule.toggleDrawer(true)" 
+          id="releaseManifestNavBtn"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-emerald-500/40 transition flex items-center space-x-1.5 font-medium relative"
+          title="Open Release & Commit Log manifest with per-feature git add/commit/push commands"
+        >
+          <i class="fa-solid fa-clipboard-list text-emerald-400"></i>
+          <span>Release &amp; Commit Log</span>
+          <span id="releaseManifestBadgeCount" class="px-1.5 py-0.2 text-[9px] font-bold rounded-full bg-emerald-500 text-slate-950 leading-none">4</span>
+        </button>
         <a 
           href="https://github.com/dinu18s/GenWeaver" 
           target="_blank" 
@@ -601,6 +614,33 @@
             </div>
           </div>
 
+          <!-- Feature 2 (Commit 2): Homopolymer Run Alert Strip -->
+          <div id="homopolymerAlertStrip" class="mt-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-ellipsis text-amber-400 text-xs"></i>
+                <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Homopolymer Streak Detector</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="homopolymerLongestBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                  Longest Run: 2 nt
+                </span>
+                <span id="homopolymerStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center space-x-1">
+                  <i class="fa-solid fa-circle-check text-[9px]"></i>
+                  <span id="homopolymerStatusBadgeText">Clean (No 3+ Streaks)</span>
+                </span>
+              </div>
+            </div>
+
+            <div id="homopolymerDetectedChips" class="hidden flex-wrap items-center gap-1.5 text-[10px] font-mono">
+              <!-- Populated dynamically when 3+ runs like AAA, TTT, CCC, GGG are found -->
+            </div>
+
+            <p id="homopolymerExplainText" class="text-[11px] text-slate-300 leading-relaxed">
+              Scanning 20-nt sequence for consecutive identical nucleotides (AAA, TTT, CCC, GGG).
+            </p>
+          </div>
+
           <!-- Feature 2: Interactive "What-If Letter Swap" Sandbox -->
           <div id="whatIfSandbox" class="mt-3 p-3.5 rounded-xl border border-dna-cyan/30 bg-slate-950/70 space-y-3">
             <div class="flex items-center justify-between">
@@ -809,6 +849,96 @@
               <!-- Head-to-Head Scorecard / Result Banner -->
               <div id="rivalCompetitionResultCard" class="hidden p-3.5 rounded-xl bg-slate-900/90 border border-dna-cyan/40 space-y-3">
                 <!-- Dynamically populated scorecard -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Feature 1 (Commit 1): Twin-Cut / Dual-Guide Spacing Checker -->
+          <div id="twinCutSpacingContainer" class="mt-3 p-3.5 rounded-xl border border-purple-500/30 bg-slate-950/70 space-y-3 transition-all">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-scissors text-purple-400"></i>
+                <span class="text-xs font-bold text-white uppercase tracking-wider">Compare With Second Key (Twin-Cut Spacing)</span>
+                <span class="text-[10px] text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded border border-purple-500/30">Optional</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span id="twinCutLengthCounter" class="text-xs mono text-slate-400 font-semibold">0/20 nt</span>
+                <button
+                  type="button"
+                  id="twinCutToggleBtn"
+                  onclick="TwinCutSpacingModule.togglePanel()"
+                  class="text-[10px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800 border border-slate-700 flex items-center space-x-1 transition"
+                  title="Compare cut-site spacing against a second 20-nt key"
+                >
+                  <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-200" id="twinCutToggleIcon"></i>
+                  <span id="twinCutToggleBtnText">Compare Second Key</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="twinCutInputArea" class="hidden space-y-2.5 pt-1">
+              <p class="text-[11px] text-slate-300 leading-relaxed">
+                Enter a second 20-letter (A, T, C, G) key to measure the base-pair offset between both Cas9 cut sites on the active FASTA sequence.
+              </p>
+
+              <div class="relative">
+                <input
+                  type="text"
+                  id="twinCutSecondKeyInput"
+                  maxlength="20"
+                  placeholder="Paste second 20-letter key (e.g. GGTGAGTGAGTGTGTGCGTG)"
+                  value=""
+                  class="w-full bg-slate-950 border border-purple-500/40 rounded-xl px-4 py-2.5 text-xs mono tracking-widest text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500 uppercase placeholder-slate-600 transition"
+                  oninput="TwinCutSpacingModule.handleInput(this)"
+                />
+                <div id="twinCutStatusIcon" class="absolute right-3 top-2.5 text-slate-500">
+                  <i class="fa-solid fa-minus"></i>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center space-x-1.5">
+                  <button
+                    type="button"
+                    onclick="TwinCutSpacingModule.pickPartnerFromFasta()"
+                    class="px-2.5 py-1 text-[10px] rounded bg-slate-900 text-purple-300 hover:text-white border border-purple-500/40 transition flex items-center space-x-1"
+                    title="Auto-find a clean nearby PAM-anchored partner key in the active FASTA"
+                  >
+                    <i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>
+                    <span>Auto-Pick Nearby Partner</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="TwinCutSpacingModule.evaluate()"
+                    class="px-2.5 py-1 text-[10px] rounded bg-purple-600 hover:bg-purple-500 text-white font-bold transition"
+                  >
+                    Check Spacing
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onclick="TwinCutSpacingModule.clear()"
+                  class="text-[10px] text-slate-400 hover:text-rose-400 transition"
+                >
+                  Clear Second Key
+                </button>
+              </div>
+
+              <!-- Twin-Cut Spacing Result Card -->
+              <div id="twinCutResultCard" class="hidden p-3 rounded-xl bg-slate-900/90 border border-purple-500/40 space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Cut-to-Cut Offset:</span>
+                    <span id="twinCutDistanceVal" class="text-sm font-extrabold text-white mono">0 bp</span>
+                  </div>
+                  <span id="twinCutVerdictBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-emerald-500/20 text-emerald-400 border-emerald-500/40">
+                    Cleanly Spaced
+                  </span>
+                </div>
+                <div id="twinCutCoordsRow" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px] font-mono text-slate-300">
+                  <!-- Populated with Key 1 vs Key 2 cut coordinates -->
+                </div>
+                <p id="twinCutExplainText" class="text-[11px] text-slate-300 leading-relaxed bg-slate-950/70 border border-slate-800 rounded-lg p-2"></p>
               </div>
             </div>
           </div>
@@ -2172,6 +2302,53 @@
           </div>
         </div>
 
+        <!-- Feature 3 (Commit 3): Hit Filter Preset Bar -->
+        <div id="hitFilterPresetBar" class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+              <i class="fa-solid fa-sliders text-dna-cyan text-[10px]"></i>
+              <span>Quick View Presets:</span>
+            </span>
+            <div class="flex flex-wrap items-center gap-1.5 select-none">
+              <button
+                type="button"
+                id="hitPresetBtn_all"
+                onclick="HitPresetFilterModule.applyPreset('all')"
+                class="px-3 py-1 rounded-full text-xs font-bold transition border bg-dna-cyan/20 text-dna-cyan border-dna-cyan/50 shadow-sm shadow-dna-cyan/10 flex items-center space-x-1.5"
+              >
+                <span>All Detected Hits</span>
+                <span id="hitPresetCount_all" class="px-1.5 py-0.2 rounded-full bg-slate-950/70 text-[10px] font-mono">0</span>
+              </button>
+              <button
+                type="button"
+                id="hitPresetBtn_exact"
+                onclick="HitPresetFilterModule.applyPreset('exact')"
+                class="px-3 py-1 rounded-full text-xs font-semibold transition border bg-slate-950 hover:bg-slate-800 text-emerald-300 border-slate-700 hover:border-emerald-500/40 flex items-center space-x-1.5"
+              >
+                <i class="fa-solid fa-bullseye text-[10px] text-emerald-400"></i>
+                <span>Exact Only</span>
+                <span id="hitPresetCount_exact" class="px-1.5 py-0.2 rounded-full bg-slate-900 text-[10px] font-mono">0</span>
+              </button>
+              <button
+                type="button"
+                id="hitPresetBtn_low_risk"
+                onclick="HitPresetFilterModule.applyPreset('low_risk')"
+                class="px-3 py-1 rounded-full text-xs font-semibold transition border bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-700 hover:border-dna-cyan/40 flex items-center space-x-1.5"
+              >
+                <i class="fa-solid fa-shield-halved text-[10px] text-dna-cyan"></i>
+                <span>Low-Risk Only</span>
+                <span id="hitPresetCount_low_risk" class="px-1.5 py-0.2 rounded-full bg-slate-900 text-[10px] font-mono">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2 text-[11px]">
+            <span id="hitPresetMatchedBadge" class="px-2.5 py-0.5 rounded-full font-mono font-bold bg-slate-950 text-slate-300 border border-slate-800">
+              Showing 0 matching hits
+            </span>
+          </div>
+        </div>
+
         <!-- Feature 3: Mismatch Bucket Filter Chips -->
         <div id="mismatchBucketStrip" class="px-4 py-2.5 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center space-x-2">
@@ -3111,6 +3288,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       const initGrna = document.getElementById('grnaInput').value;
       updateGripStrengthMeter(initGrna);
       if (typeof DinucleotideStabilityModule !== 'undefined') DinucleotideStabilityModule.update(initGrna);
+      if (typeof HomopolymerDetectorModule !== 'undefined') HomopolymerDetectorModule.inspect(initGrna);
       renderWhatIfStrip();
       updateExpectedOutcomePreview(el.value, document.getElementById('pamSelect').value);
       initRecentRuns();
@@ -3132,6 +3310,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
           toggleSessionLogDrawer(false);
           if (typeof BatchQueueModule !== 'undefined') BatchQueueModule.toggleDrawer(false);
           if (typeof BuildChangelogModule !== 'undefined') BuildChangelogModule.closeModal();
+          if (typeof ReleaseManifestModule !== 'undefined') ReleaseManifestModule.toggleDrawer(false);
           closeWhatIfPicker();
         }
       });
@@ -3186,6 +3365,9 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       renderWhatIfStrip();
 
       // Feature 2: Live Update Rival Competition if rival is populated
+      if (typeof TwinCutSpacingModule !== 'undefined') {
+        TwinCutSpacingModule.evaluate();
+      }
       if (typeof evaluateRivalCompetition === 'function') {
         evaluateRivalCompetition();
       }
@@ -4021,6 +4203,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Aligning...</span>';
+      if (typeof HitPresetFilterModule !== 'undefined') HitPresetFilterModule.resetState();
       updateJobStatusUI("RUNNING", 20, "Extracting candidate protospacer locks...");
 
       if (isBackendConnected && !PamScanModule.isPamFreeMode()) {
@@ -4150,6 +4333,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
         if (!res.ok) return;
         const data = await res.json();
         cachedHits = data.hits;
+        if (!tier) allUnfilteredHits = [...data.hits];
         renderResults(data);
       } catch (e) {
         console.error("Fetch results failed:", e);
@@ -4379,6 +4563,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       if (typeof updateMismatchPositionHeatmap === 'function') updateMismatchPositionHeatmap(cachedHits);
       if (typeof DensityMiniMapModule !== 'undefined') DensityMiniMapModule.render(cachedHits);
       if (typeof SeedAnchorModule !== 'undefined') SeedAnchorModule.evaluate(cachedHits);
+      if (typeof HitPresetFilterModule !== 'undefined') HitPresetFilterModule.updateReadout(data.total_hits);
       document.getElementById('resultsSection').classList.remove('hidden');
 
       const highCount = cachedHits.filter(h => h.cleavage_tier === "High").length;
@@ -5106,6 +5291,9 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       const cleanSeq = (seq || '').toUpperCase().replace(/[^ACGT]/g, '');
       if (typeof DinucleotideStabilityModule !== 'undefined') {
         DinucleotideStabilityModule.update(cleanSeq);
+      }
+      if (typeof HomopolymerDetectorModule !== 'undefined') {
+        HomopolymerDetectorModule.inspect(cleanSeq);
       }
       const len = cleanSeq.length;
       const gcCount = (cleanSeq.match(/[GC]/g) || []).length;
@@ -9467,6 +9655,618 @@ ${cachedHits.length > 10 ? `*... and ${cachedHits.length - 10} additional hit(s)
         copyVerifyChecks
       };
     })();
+
+    // ========================================================================
+    // MODULE 9: TWIN-CUT / DUAL-GUIDE SPACING & OFFSET CALCULATOR
+    // ========================================================================
+    const TwinCutSpacingModule = (() => {
+      let isOpen = false;
+
+      function togglePanel(forceState) {
+        const area = document.getElementById('twinCutInputArea');
+        const icon = document.getElementById('twinCutToggleIcon');
+        const btnText = document.getElementById('twinCutToggleBtnText');
+        if (!area) return;
+
+        isOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+        if (isOpen) {
+          area.classList.remove('hidden');
+          if (icon) icon.classList.add('rotate-180');
+          if (btnText) btnText.textContent = 'Hide Second Key';
+        } else {
+          area.classList.add('hidden');
+          if (icon) icon.classList.remove('rotate-180');
+          if (btnText) btnText.textContent = 'Compare Second Key';
+        }
+      }
+
+      function handleInput(el) {
+        el.value = el.value.replace(/[^acgtACGT]/g, '').toUpperCase();
+        const len = el.value.length;
+        const counter = document.getElementById('twinCutLengthCounter');
+        const icon = document.getElementById('twinCutStatusIcon');
+
+        if (counter) counter.textContent = `${len}/20 nt`;
+        if (icon) {
+          if (len === 20) {
+            icon.className = 'absolute right-3 top-2.5 text-emerald-400';
+            icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+          } else if (len > 0) {
+            icon.className = 'absolute right-3 top-2.5 text-amber-400';
+            icon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+          } else {
+            icon.className = 'absolute right-3 top-2.5 text-slate-500';
+            icon.innerHTML = '<i class="fa-solid fa-minus"></i>';
+          }
+        }
+        evaluate();
+      }
+
+      function computeCutPosition(hit, pamLen) {
+        if (!hit) return null;
+        return hit.strand === '+' ? (hit.start_pos + 17) : (hit.start_pos + pamLen + 3);
+      }
+
+      function pickBestHit(hits) {
+        if (!hits || hits.length === 0) return null;
+        const exact = hits.find(h => h.mismatches === 0);
+        if (exact) return exact;
+        return [...hits].sort((a, b) => (a.mismatches - b.mismatches) || (b.mit_score - a.mit_score))[0];
+      }
+
+      function evaluate() {
+        const key1 = (document.getElementById('grnaInput')?.value || '').trim().toUpperCase();
+        const key2 = (document.getElementById('twinCutSecondKeyInput')?.value || '').trim().toUpperCase();
+        const card = document.getElementById('twinCutResultCard');
+        const distEl = document.getElementById('twinCutDistanceVal');
+        const badgeEl = document.getElementById('twinCutVerdictBadge');
+        const coordsEl = document.getElementById('twinCutCoordsRow');
+        const explainEl = document.getElementById('twinCutExplainText');
+
+        if (!card) return;
+        if (!/^[ACGT]{20}$/.test(key1) || !/^[ACGT]{20}$/.test(key2)) {
+          card.classList.add('hidden');
+          return;
+        }
+
+        const pam = document.getElementById('pamSelect')?.value || 'NGG';
+        const mm = parseInt(document.getElementById('mismatchRange')?.value, 10) || 3;
+        const fasta = (document.getElementById('targetFasta')?.value || '').trim() || SAMPLE_CH19;
+        const ignorePam = typeof PamScanModule !== 'undefined' && PamScanModule.isPamFreeMode();
+
+        const res1 = runClientSideAlignment(key1, pam, mm, fasta, ignorePam);
+        const res2 = runClientSideAlignment(key2, pam, mm, fasta, ignorePam);
+
+        const hit1 = pickBestHit(res1.hits);
+        const hit2 = pickBestHit(res2.hits);
+
+        card.classList.remove('hidden');
+
+        if (!hit1 || !hit2) {
+          if (distEl) distEl.textContent = 'N/A';
+          if (badgeEl) {
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-slate-800 text-slate-300 border-slate-700';
+            badgeEl.textContent = 'Missing Match';
+          }
+          if (coordsEl) {
+            coordsEl.innerHTML = `
+              <div class="p-2 rounded bg-slate-950 border border-slate-800">Primary Key: <strong class="${hit1 ? 'text-emerald-400' : 'text-rose-400'}">${hit1 ? `${hit1.target_name} (${hit1.mismatches} MM)` : 'No match in FASTA'}</strong></div>
+              <div class="p-2 rounded bg-slate-950 border border-slate-800">Second Key: <strong class="${hit2 ? 'text-emerald-400' : 'text-rose-400'}">${hit2 ? `${hit2.target_name} (${hit2.mismatches} MM)` : 'No match in FASTA'}</strong></div>
+            `;
+          }
+          if (explainEl) {
+            explainEl.textContent = 'Both keys need at least one hit inside the active FASTA sequence (within your mismatch threshold) to measure cut-site spacing.';
+          }
+          return;
+        }
+
+        const cut1 = computeCutPosition(hit1, pam.length);
+        const cut2 = computeCutPosition(hit2, pam.length);
+
+        if (coordsEl) {
+          coordsEl.innerHTML = `
+            <div class="p-2 rounded bg-slate-950 border border-slate-800">Key 1 Cut: <strong class="text-brand-300">bp ${cut1}</strong> <span class="text-slate-500">(${hit1.target_name}, ${hit1.strand}, ${hit1.mismatches} MM)</span></div>
+            <div class="p-2 rounded bg-slate-950 border border-slate-800">Key 2 Cut: <strong class="text-purple-300">bp ${cut2}</strong> <span class="text-slate-500">(${hit2.target_name}, ${hit2.strand}, ${hit2.mismatches} MM)</span></div>
+          `;
+        }
+
+        if (hit1.target_name !== hit2.target_name) {
+          if (distEl) distEl.textContent = 'Diff Regions';
+          if (badgeEl) {
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-slate-800 text-slate-300 border-slate-700';
+            badgeEl.textContent = 'Separate Loci';
+          }
+          if (explainEl) {
+            explainEl.textContent = `Key 1 cuts inside "${hit1.target_name}" while Key 2 cuts inside "${hit2.target_name}". They target separate FASTA blocks rather than forming a paired twin cut.`;
+          }
+          return;
+        }
+
+        const spacingBp = Math.abs(cut2 - cut1);
+        if (distEl) distEl.textContent = `${spacingBp} bp`;
+
+        if (spacingBp === 0) {
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-rose-500/20 text-rose-300 border-rose-500/40';
+          badgeEl.textContent = 'Overlapping (0 bp)';
+          explainEl.innerHTML = '<strong class="text-rose-300">Direct Overlap:</strong> Both keys cut the exact same DNA base pair and will compete for the same spot instead of making a clean twin cut.';
+        } else if (spacingBp < 25) {
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-amber-500/20 text-amber-300 border-amber-500/40';
+          badgeEl.textContent = 'Too Close (Clash)';
+          explainEl.innerHTML = `<strong class="text-amber-300">Too Close (${spacingBp} bp apart):</strong> Cas9 complexes occupy roughly 25–30 bp on DNA, so cuts closer than 25 bp physically crowd and block each other.`;
+        } else if (spacingBp <= 150) {
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-emerald-500/20 text-emerald-400 border-emerald-500/40';
+          badgeEl.textContent = 'Cleanly Spaced';
+          explainEl.innerHTML = `<strong class="text-emerald-300">Cleanly Spaced (${spacingBp} bp apart):</strong> Ideal twin-cut window (25–150 bp) — far enough apart to avoid steric collision, yet close enough for efficient paired editing or clean fragment excision.`;
+        } else if (spacingBp <= 500) {
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-dna-cyan/20 text-dna-cyan border-dna-cyan/40';
+          badgeEl.textContent = 'Wide Deletion Span';
+          explainEl.innerHTML = `<strong class="text-dna-cyan">Wide Span (${spacingBp} bp apart):</strong> No steric crowding, though cuts are separated across a wider genomic span suitable for larger deletions.`;
+        } else {
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border bg-slate-800 text-slate-300 border-slate-700';
+          badgeEl.textContent = 'Too Far Apart';
+          explainEl.innerHTML = `<strong class="text-slate-200">Too Far Apart (${spacingBp} bp apart):</strong> Over 500 bp separates these two cut sites, so they will act largely as independent single cuts.`;
+        }
+      }
+
+      function pickPartnerFromFasta() {
+        const key1 = (document.getElementById('grnaInput')?.value || '').trim().toUpperCase();
+        const pam = document.getElementById('pamSelect')?.value || 'NGG';
+        const mm = parseInt(document.getElementById('mismatchRange')?.value, 10) || 3;
+        const fasta = (document.getElementById('targetFasta')?.value || '').trim() || SAMPLE_CH19;
+        const input2 = document.getElementById('twinCutSecondKeyInput');
+        if (!input2 || !/^[ACGT]{20}$/.test(key1)) return;
+
+        const res1 = runClientSideAlignment(key1, pam, mm, fasta, false);
+        const hit1 = pickBestHit(res1.hits);
+        const cut1 = hit1 ? computeCutPosition(hit1, pam.length) : 0;
+
+        // Scan FASTA for clean PAM-adjacent 20-nt guides ideally 30..140 bp from cut1
+        const lines = fasta.split(/\r?\n/);
+        let seq = '';
+        for (const l of lines) {
+          const t = l.trim();
+          if (t.startsWith('>')) {
+            if (seq.length > 0 && (!hit1 || hit1.target_name === t.substring(1).trim())) break;
+            seq = '';
+          } else {
+            seq += t.toUpperCase().replace(/[^ACGT]/g, '');
+          }
+        }
+
+        const winLen = 20 + pam.length;
+        let bestCandidate = null;
+        let bestDistScore = Infinity;
+
+        for (let i = 0; i <= seq.length - winLen; i++) {
+          const proto = seq.substring(i, i + 20);
+          const pamSeq = seq.substring(i + 20, i + winLen);
+          if (proto !== key1 && /^[ACGT]{20}$/.test(proto) && isPamMatch(pamSeq, pam)) {
+            const cutCand = i + 17;
+            const d = Math.abs(cutCand - cut1);
+            if (d >= 25 && d <= 200) {
+              const score = Math.abs(d - 60);
+              if (score < bestDistScore) {
+                bestDistScore = score;
+                bestCandidate = proto;
+              }
+            }
+          }
+        }
+
+        if (!bestCandidate) {
+          // Fallback to any PAM-anchored candidate different from key1
+          for (let i = 0; i <= seq.length - winLen; i++) {
+            const proto = seq.substring(i, i + 20);
+            const pamSeq = seq.substring(i + 20, i + winLen);
+            if (proto !== key1 && /^[ACGT]{20}$/.test(proto) && isPamMatch(pamSeq, pam)) {
+              bestCandidate = proto;
+              break;
+            }
+          }
+        }
+
+        if (!bestCandidate) {
+          showToast('No second PAM-anchored candidate found in current FASTA.');
+          return;
+        }
+
+        if (!isOpen) togglePanel(true);
+        input2.value = bestCandidate;
+        handleInput(input2);
+        if (typeof logSessionCheckpoint === 'function') {
+          logSessionCheckpoint('tune', 'pairing', `paired second key (${bestCandidate.slice(0, 8)}...) for twin-cut check`, 'Auto-picked nearby PAM-anchored partner from FASTA');
+        }
+        showToast(`Loaded partner key: ${bestCandidate}`);
+      }
+
+      function clear() {
+        const input2 = document.getElementById('twinCutSecondKeyInput');
+        if (input2) {
+          input2.value = '';
+          handleInput(input2);
+        }
+      }
+
+      return {
+        togglePanel,
+        handleInput,
+        evaluate,
+        pickPartnerFromFasta,
+        clear
+      };
+    })();
+
+    // ========================================================================
+    // MODULE 10: HOMOPOLYMER STREAK DETECTOR FOR 20-NT INPUTS
+    // ========================================================================
+    const HomopolymerDetectorModule = (() => {
+      function findRuns(seq) {
+        const runs = [];
+        if (!seq || seq.length === 0) return runs;
+
+        let start = 0;
+        for (let i = 1; i <= seq.length; i++) {
+          if (i === seq.length || seq[i] !== seq[start]) {
+            const len = i - start;
+            runs.push({
+              base: seq[start],
+              length: len,
+              startPos: start + 1,
+              endPos: i,
+              motif: seq.slice(start, i)
+            });
+            start = i;
+          }
+        }
+        return runs;
+      }
+
+      function inspect(rawSeq) {
+        const cleanSeq = (rawSeq || '').toUpperCase().replace(/[^ACGT]/g, '');
+        const strip = document.getElementById('homopolymerAlertStrip');
+        const longestBadge = document.getElementById('homopolymerLongestBadge');
+        const statusBadge = document.getElementById('homopolymerStatusBadge');
+        const statusText = document.getElementById('homopolymerStatusBadgeText');
+        const chipsEl = document.getElementById('homopolymerDetectedChips');
+        const explainEl = document.getElementById('homopolymerExplainText');
+
+        if (!strip || !longestBadge || !statusBadge || !statusText || !explainEl) return;
+
+        if (cleanSeq.length === 0) {
+          longestBadge.textContent = 'Longest Run: 0 nt';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700 flex items-center space-x-1';
+          statusText.textContent = 'Waiting for Key';
+          if (chipsEl) chipsEl.classList.add('hidden');
+          explainEl.textContent = 'Enter a 20-letter (A, T, C, G) sequence to check for repeated identical bases.';
+          return;
+        }
+
+        const allRuns = findRuns(cleanSeq);
+        const longestRun = allRuns.reduce((best, r) => (r.length > best.length ? r : best), allRuns[0]);
+        const streaks3Plus = allRuns.filter(r => r.length >= 3);
+        const severeStreaks4Plus = allRuns.filter(r => r.length >= 4);
+
+        longestBadge.textContent = `Longest Run: ${longestRun.length}x ${longestRun.base} (${longestRun.motif} @ ${longestRun.startPos}–${longestRun.endPos})`;
+
+        if (chipsEl) {
+          if (streaks3Plus.length > 0) {
+            chipsEl.classList.remove('hidden');
+            chipsEl.classList.add('flex');
+            chipsEl.innerHTML = streaks3Plus.map(r => {
+              const cls = r.length >= 4
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+              return `<span class="px-2 py-0.5 rounded border ${cls} font-bold">${r.motif} (${r.length}x ${r.base}, pos ${r.startPos}–${r.endPos})</span>`;
+            }).join('');
+          } else {
+            chipsEl.classList.add('hidden');
+            chipsEl.classList.remove('flex');
+            chipsEl.innerHTML = '';
+          }
+        }
+
+        if (severeStreaks4Plus.length > 0) {
+          const hasPolyT = severeStreaks4Plus.some(r => r.base === 'T');
+          const hasPolyG = severeStreaks4Plus.some(r => r.base === 'G');
+          strip.className = 'mt-3 p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/5 space-y-2 transition-all';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center space-x-1';
+          statusBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-[9px]"></i><span id="homopolymerStatusBadgeText">High Streak Risk (4+ Run)</span>';
+          if (hasPolyT) {
+            explainEl.innerHTML = `<strong class="text-rose-300">Reliability Alert (Poly-T Run):</strong> A 4+ Thymine streak (<code>${severeStreaks4Plus.find(r => r.base === 'T').motif}</code>) acts as an early stop signal in standard RNA transcription, cutting guide output and making synthesis less reliable.`;
+          } else if (hasPolyG) {
+            explainEl.innerHTML = `<strong class="text-rose-300">Reliability Alert (Poly-G Run):</strong> A 4+ Guanine streak (<code>${severeStreaks4Plus.find(r => r.base === 'G').motif}</code>) can fold into sticky G-quadruplex clumps, making oligo synthesis harder and reducing target binding.`;
+          } else {
+            explainEl.innerHTML = `<strong class="text-rose-300">Reliability Alert (4+ Identical Bases):</strong> Long back-to-back runs like <code>${severeStreaks4Plus[0].motif}</code> increase DNA slippage and synthesis errors, lowering binding consistency.`;
+          }
+        } else if (streaks3Plus.length > 0) {
+          strip.className = 'mt-3 p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2 transition-all';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center space-x-1';
+          statusBadge.innerHTML = `<i class="fa-solid fa-circle-exclamation text-[9px]"></i><span id="homopolymerStatusBadgeText">Moderate Streak (${streaks3Plus.length}x 3-Run)</span>`;
+          explainEl.innerHTML = `<strong class="text-amber-300">Mild Homopolymer Notice:</strong> Detected ${streaks3Plus.length} triple-letter streak${streaks3Plus.length === 1 ? '' : 's'} (<code>${streaks3Plus.map(r => r.motif).join(', ')}</code>). Usually usable, though triple repeats slightly increase polymerase slippage or oligo synthesis errors compared to mixed letters.`;
+        } else {
+          strip.className = 'mt-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2 transition-all';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center space-x-1';
+          statusBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i><span id="homopolymerStatusBadgeText">Clean (No 3+ Streaks)</span>';
+          explainEl.innerHTML = `<strong class="text-emerald-300">Smooth Sequence Complexity:</strong> Longest identical run is only <strong>${longestRun.length}x ${longestRun.base}</strong>. Zero risky AAA/TTT/CCC/GGG streaks detected — ideal for clean synthesis and reliable target binding.`;
+        }
+      }
+
+      return { inspect };
+    })();
+
+    // ========================================================================
+    // MODULE 11: ONE-CLICK HIGH-SPECIFICITY & ZERO-MISMATCH HIT PRESET BAR
+    // ========================================================================
+    const HitPresetFilterModule = (() => {
+      let activePreset = 'all';
+
+      function getBaseHits() {
+        if (Array.isArray(allUnfilteredHits) && allUnfilteredHits.length > 0) {
+          return allUnfilteredHits;
+        }
+        return Array.isArray(cachedHits) ? cachedHits : [];
+      }
+
+      function syncButtonStyles() {
+        const defs = [
+          { key: 'all', id: 'hitPresetBtn_all', activeCls: 'px-3 py-1 rounded-full text-xs font-bold transition border bg-dna-cyan/20 text-dna-cyan border-dna-cyan/50 shadow-sm shadow-dna-cyan/10 flex items-center space-x-1.5', idleCls: 'px-3 py-1 rounded-full text-xs font-semibold transition border bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-700 hover:border-dna-cyan/40 flex items-center space-x-1.5' },
+          { key: 'exact', id: 'hitPresetBtn_exact', activeCls: 'px-3 py-1 rounded-full text-xs font-bold transition border bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-500/10 flex items-center space-x-1.5', idleCls: 'px-3 py-1 rounded-full text-xs font-semibold transition border bg-slate-950 hover:bg-slate-800 text-emerald-300/80 border-slate-700 hover:border-emerald-500/40 flex items-center space-x-1.5' },
+          { key: 'low_risk', id: 'hitPresetBtn_low_risk', activeCls: 'px-3 py-1 rounded-full text-xs font-bold transition border bg-brand-500/25 text-brand-300 border-brand-500/50 shadow-sm shadow-brand-500/10 flex items-center space-x-1.5', idleCls: 'px-3 py-1 rounded-full text-xs font-semibold transition border bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-700 hover:border-brand-500/40 flex items-center space-x-1.5' }
+        ];
+        defs.forEach(d => {
+          const btn = document.getElementById(d.id);
+          if (btn) btn.className = d.key === activePreset ? d.activeCls : d.idleCls;
+        });
+      }
+
+      function resetState() {
+        activePreset = 'all';
+        syncButtonStyles();
+      }
+
+      function updateReadout(displayedCount) {
+        const baseHits = getBaseHits();
+        const allCount = baseHits.length;
+        const exactCount = baseHits.filter(h => h.mismatches === 0).length;
+        const lowRiskCount = baseHits.filter(h => h.cleavage_tier === 'Low').length;
+
+        const elAll = document.getElementById('hitPresetCount_all');
+        const elExact = document.getElementById('hitPresetCount_exact');
+        const elLow = document.getElementById('hitPresetCount_low_risk');
+        const matchedBadge = document.getElementById('hitPresetMatchedBadge');
+
+        if (elAll) elAll.textContent = allCount;
+        if (elExact) elExact.textContent = exactCount;
+        if (elLow) elLow.textContent = lowRiskCount;
+
+        if (matchedBadge) {
+          const shown = typeof displayedCount === 'number' ? displayedCount : cachedHits.length;
+          const labelMap = {
+            all: 'All Detected Hits',
+            exact: 'Exact Only (0 MM)',
+            low_risk: 'Low-Risk Only'
+          };
+          matchedBadge.textContent = `${labelMap[activePreset] || 'View'}: ${shown} hit${shown === 1 ? '' : 's'} shown`;
+        }
+        syncButtonStyles();
+      }
+
+      function applyPreset(presetKey) {
+        const baseHits = getBaseHits();
+        activePreset = presetKey;
+
+        // Also clear tier select when choosing a quick view preset so rows match cleanly
+        const tierSelect = document.getElementById('filterTier');
+        if (tierSelect) tierSelect.value = '';
+
+        if (presetKey === 'exact') {
+          cachedHits = baseHits.filter(h => h.mismatches === 0);
+        } else if (presetKey === 'low_risk') {
+          cachedHits = baseHits.filter(h => h.cleavage_tier === 'Low');
+        } else {
+          cachedHits = [...baseHits];
+        }
+
+        syncButtonStyles();
+        applySortAndFilters();
+
+        if (typeof logSessionCheckpoint === 'function') {
+          logSessionCheckpoint('tune', 'filters', `applied "${presetKey}" hit preset (${cachedHits.length} hits)`, `Showing ${cachedHits.length} of ${baseHits.length} total hits`);
+        }
+      }
+
+      return {
+        applyPreset,
+        updateReadout,
+        resetState
+      };
+    })();
+
+    // ========================================================================
+    // MODULE 12: COMMIT-READY CHANGE MANIFEST GENERATOR & RELEASE LOG DRAWER
+    // ========================================================================
+    const ReleaseManifestModule = (() => {
+      const STORAGE_KEY = 'geneweaver_release_manifest_v1';
+      const SYNCED_FILES = ['index.html', 'app/static/index.html', 'docs/index.html'];
+
+      const DEFAULT_MANIFEST = [
+        {
+          id: 'rel_twincut',
+          timestamp: '2026-12-03 04:16 IST',
+          featureName: 'Twin-Cut / Dual-Guide Spacing Checker',
+          moduleName: 'TwinCutSpacingModule',
+          commitMsg: 'feat(pairing): add dual-guide offset and spacing calculator',
+          codebaseSummary: 'Added collapsible Compare With Second Key slot, strict 20-nt validation, cut-site offset math (bp 17/+ vs pamLen+3/-), nearby FASTA partner auto-picker, and plain-English spacing verdicts.',
+          files: SYNCED_FILES
+        },
+        {
+          id: 'rel_homopolymer',
+          timestamp: '2026-12-03 04:18 IST',
+          featureName: 'Homopolymer Run Alert Strip',
+          moduleName: 'HomopolymerDetectorModule',
+          commitMsg: 'feat(validation): add homopolymer streak detector for 20-nt inputs',
+          codebaseSummary: 'Added live homopolymer streak scanner below Dinucleotide Stability card highlighting longest run and AAA/TTT/CCC/GGG streaks with synthesis & binding reliability alerts.',
+          files: SYNCED_FILES
+        },
+        {
+          id: 'rel_hitpreset',
+          timestamp: '2026-12-03 04:19 IST',
+          featureName: 'Hit Filter Preset Bar',
+          moduleName: 'HitPresetFilterModule',
+          commitMsg: 'feat(filters): add one-click high-specificity and zero-mismatch presets',
+          codebaseSummary: 'Added All Detected Hits, Exact Only, and Low-Risk Only pills directly above the results table with real-time matched-view counters synced across client and backend runs.',
+          files: SYNCED_FILES
+        },
+        {
+          id: 'rel_manifest',
+          timestamp: '2026-12-03 04:21 IST',
+          featureName: 'Commit-Ready Change Manifest Generator',
+          moduleName: 'ReleaseManifestModule',
+          commitMsg: 'feat(git-sync): add per-feature change manifest and git push commands',
+          codebaseSummary: 'Added Release & Commit Log drawer displaying timestamped feature changes, synced files, custom entry logger, and exact copyable git add/commit/push commands.',
+          files: SYNCED_FILES
+        }
+      ];
+
+      function getEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        return [...DEFAULT_MANIFEST];
+      }
+
+      function saveEntries(entries) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        } catch (e) {}
+      }
+
+      function buildGitCommandBlock(entry) {
+        const filesArg = (entry.files || SYNCED_FILES).join(' ');
+        return `git add ${filesArg}
+git commit -m "${entry.commitMsg}"\ngit push origin main`;
+      }
+
+      function copyText(txt, toastMsg) {
+        navigator.clipboard.writeText(txt).then(() => {
+          showToast(toastMsg || 'Copied to clipboard!');
+        }).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(toastMsg || 'Copied to clipboard!');
+        });
+      }
+
+      function render() {
+        const entries = getEntries();
+        const listEl = document.getElementById('releaseManifestEntriesList');
+        const pillEl = document.getElementById('releaseManifestCountPill');
+        const navCountEl = document.getElementById('releaseManifestBadgeCount');
+
+        if (pillEl) pillEl.textContent = `${entries.length} features`;
+        if (navCountEl) navCountEl.textContent = entries.length;
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        entries.forEach((entry, idx) => {
+          const cmdBlock = buildGitCommandBlock(entry);
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-emerald-500/40 transition space-y-2 text-xs';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-bold">#${idx + 1}</span>
+                <span class="font-bold text-white">${entry.featureName}</span>
+              </div>
+              <span class="text-[10px] font-mono text-slate-400">${entry.timestamp}</span>
+            </div>
+
+            <p class="text-[11px] text-slate-300 leading-relaxed">${entry.codebaseSummary}</p>
+
+            <div class="flex flex-wrap items-center gap-1 text-[10px] font-mono">
+              <span class="px-1.5 py-0.2 rounded bg-dna-cyan/15 text-dna-cyan border border-dna-cyan/30">${entry.moduleName}</span>
+              ${(entry.files || SYNCED_FILES).map(f => `<span class="px-1.5 py-0.2 rounded bg-slate-900 text-slate-400 border border-slate-800">${f}</span>`).join('')}
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-purple-300 font-mono">${entry.commitMsg}</span>
+                <button type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-slate-700 text-[10px] font-bold transition">
+                  Copy Git Cmds
+                </button>
+              </div>
+              <pre class="text-[10px] font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap leading-relaxed">${cmdBlock}</pre>
+            </div>
+          `;
+          card.querySelector('button').onclick = () => copyText(cmdBlock, `Copied Git commands for "${entry.commitMsg}"`);
+          listEl.appendChild(card);
+        });
+      }
+
+      function addCustomEntry() {
+        const msgInput = document.getElementById('manifestNewCommitMsg');
+        if (!msgInput) return;
+        const msg = msgInput.value.trim();
+        if (!msg) {
+          showToast('Enter a commit message like feat(scope): description first.');
+          return;
+        }
+        const entries = getEntries();
+        const now = new Date();
+        const stamp = now.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+        entries.unshift({
+          id: 'rel_custom_' + Date.now(),
+          timestamp: stamp,
+          featureName: msg.replace(/^feat\([^)]+\):\s*/i, ''),
+          moduleName: 'CustomUpdate',
+          commitMsg: msg,
+          codebaseSummary: 'Logged developer feature update synchronized across GeneWeaver static & FastAPI HTML mirrors.',
+          files: SYNCED_FILES
+        });
+        saveEntries(entries);
+        msgInput.value = '';
+        render();
+        showToast(`Added "${msg}" to Release & Commit Log!`);
+      }
+
+      function copyFullManifest() {
+        const entries = getEntries();
+        const blocks = entries.map(e =>
+          `# ${e.featureName} (${e.timestamp})\ngit add ${(e.files || SYNCED_FILES).join(' ')}\ngit commit -m "${e.commitMsg}"`
+        );
+        blocks.push('git push origin main');
+        copyText(blocks.join('\n\n'), 'Copied complete per-feature Git manifest & push script!');
+      }
+
+      function toggleDrawer(open) {
+        const drawer = document.getElementById('releaseManifestDrawer');
+        const backdrop = document.getElementById('releaseManifestBackdrop');
+        if (!drawer || !backdrop) return;
+        if (open) {
+          render();
+          drawer.classList.remove('translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          drawer.classList.add('translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+
+      return {
+        toggleDrawer,
+        render,
+        addCustomEntry,
+        copyFullManifest
+      };
+    })();
 </script>
   <!-- Feature 4: Local "Recent Runs" Comparison Drawer Backdrop -->
   <div id="recentRunsBackdrop" onclick="toggleRecentRunsDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
@@ -9750,6 +10550,67 @@ ${cachedHits.length > 10 ? `*... and ${cachedHits.length - 10} additional hit(s)
           Close
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Feature 4 (Commit 4): Release & Commit Log Manifest Drawer Backdrop -->
+  <div id="releaseManifestBackdrop" onclick="ReleaseManifestModule.toggleDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+
+  <!-- Feature 4 (Commit 4): Release & Commit Log Manifest Drawer Panel -->
+  <div id="releaseManifestDrawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[540px] bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-clipboard-list"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white flex items-center space-x-2">
+            <span>Release &amp; Commit Log Manifest</span>
+            <span id="releaseManifestCountPill" class="px-2 py-0.2 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">4 features</span>
+          </h3>
+          <p class="text-[11px] text-slate-400">Per-feature timestamps, codebase deltas &amp; copyable Git push commands</p>
+        </div>
+      </div>
+      <button type="button" onclick="ReleaseManifestModule.toggleDrawer(false)" class="text-slate-400 hover:text-white text-lg p-1 transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Toolbar + Custom Manifest Entry Form -->
+    <div class="p-4 bg-slate-950/70 border-b border-slate-800 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onclick="ReleaseManifestModule.copyFullManifest()"
+          class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition flex items-center space-x-1.5 shadow-sm shadow-emerald-500/20"
+        >
+          <i class="fa-solid fa-copy text-[10px]"></i>
+          <span>Copy All Per-Feature Git Commands</span>
+        </button>
+        <span class="text-[10px] text-slate-400 font-mono">Branch: <strong class="text-dna-cyan">main</strong></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-1">
+        <input
+          type="text"
+          id="manifestNewCommitMsg"
+          placeholder="feat(scope): summary"
+          class="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-emerald-300 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        />
+        <button
+          type="button"
+          onclick="ReleaseManifestModule.addCustomEntry()"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold transition"
+        >
+          + Log Feature
+        </button>
+      </div>
+    </div>
+
+    <!-- Manifest Entries List -->
+    <div id="releaseManifestEntriesList" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Dynamically populated per-feature manifest cards -->
     </div>
   </div>
 </body>
