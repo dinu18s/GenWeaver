@@ -12557,25 +12557,25 @@ git commit -m "${entry.commitMsg}"\ngit push origin main`;
         {
           moduleName: 'GcSkewBalanceModule',
           title: 'GC Skew & Strand Balance Strip',
-          commit: 'feat(composition): add G-versus-C skew balance meter across sequence',
+          commit: 'feat(composition): add G-versus-C skew balance meter across 20-nt key and FASTA sequence',
           check: () => typeof GcSkewBalanceModule !== 'undefined'
         },
         {
           moduleName: 'HitClusterBadgeModule',
           title: 'Off-Target Hit Density Cluster Badge',
-          commit: 'feat(clustering): add adjacent off-target cluster badge in results',
+          commit: 'feat(clustering): add adjacent off-target hit density cluster alert badge in results table',
           check: () => typeof HitClusterBadgeModule !== 'undefined'
         },
         {
           moduleName: 'MultiFastaSwitcherModule',
           title: 'Multi-FASTA Sequence Switcher Tabs',
-          commit: 'feat(fasta): add quick tabs to switch between pasted FASTA sequences',
+          commit: 'feat(fasta): add quick sequence switcher tabs for multi-record FASTA reference inputs',
           check: () => typeof MultiFastaSwitcherModule !== 'undefined'
         },
         {
           moduleName: 'CommitSyncLogModule',
           title: 'Atomic Commit Command & Sync Check Panel',
-          commit: 'feat(workflow): add atomic commit command generator and sync check',
+          commit: 'feat(workflow): add collapsible atomic commit command generator and repository sync checklist',
           check: () => true
         }
       ];
