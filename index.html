@@ -389,6 +389,20 @@
                 <span>Pin Key</span>
               </button>
               <span id="grnaLengthCounter" class="text-xs mono text-slate-400 font-semibold">20/20 nt</span>
+              <!-- Feature 2 (Commit 2): Sequence Length & Slot Counter Badge -->
+              <span id="slotCounterBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1 transition-all">
+                <i class="fa-solid fa-check-double text-[9px]"></i>
+                <span id="slotCounterBadgeText">20/20 A,T,C,G &bull; 0 slots left</span>
+              </span>
+              <button
+                type="button"
+                id="slotCounterTrimBtn"
+                onclick="SlotCounterBadgeModule.trimTo20()"
+                class="hidden px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-500/50 transition"
+                title="Trim excess characters down to exact 20 nt"
+              >
+                Trim to 20
+              </button>
             </div>
           </div>
           <!-- Feature 4: "Pinned Keys" Quick Bar -->
@@ -770,6 +784,68 @@
 
             <p id="gcSkewExplainText" class="text-[11px] text-slate-300 leading-relaxed">
               Compares Guanine (G) vs. Cytosine (C) symmetry across both the 20-nt key and pasted Reference Genome.
+            </p>
+          </div>
+
+          <!-- Feature 1 (Commit 1): GC-Content Band Indicator -->
+          <div id="gcContentBandCard" class="mt-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2.5 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-temperature-half text-emerald-400 text-xs"></i>
+                <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">GC-Content Stability Band</span>
+                <span id="gcBandExactPctPill" class="px-2 py-0.2 rounded font-mono text-[10px] font-bold bg-slate-900 text-dna-cyan border border-slate-700">50% GC (10/20)</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <span id="gcBandTempLabel" class="text-[10px] font-mono text-slate-400">Est. Tm: 60&deg;C</span>
+                <span id="gcBandZoneBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                  Balanced GC Band
+                </span>
+              </div>
+            </div>
+
+            <!-- 3-Band Zone Visual Track -->
+            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono font-bold text-center select-none">
+              <div id="gcBandZoneLow" class="py-1.5 px-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-500 transition-all">
+                Low Band (&lt;40%)
+              </div>
+              <div id="gcBandZoneBalanced" class="py-1.5 px-2 rounded-lg border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 transition-all">
+                Balanced (40–60%)
+              </div>
+              <div id="gcBandZoneHigh" class="py-1.5 px-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-500 transition-all">
+                High Band (&gt;60%)
+              </div>
+            </div>
+
+            <p id="gcBandExplainText" class="text-[11px] text-slate-300 leading-relaxed">
+              Ideal 40–60% GC content provides stable base pairing without excessive stickiness.
+            </p>
+          </div>
+
+          <!-- Feature 2 (Commit 2): Purine vs. Pyrimidine Ratio Meter -->
+          <div id="purinePyrimidineCard" class="mt-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2.5 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-rings-wedding text-dna-cyan text-xs"></i>
+                <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Purine vs. Pyrimidine Ratio (A+G vs. C+T)</span>
+              </div>
+              <span id="purinePyrimidineStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                Balanced Rings
+              </span>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span class="text-emerald-400 font-bold">Purines (A+G): <span id="purineCountText">10 (50%)</span></span>
+                <span class="text-purple-300 font-bold">Pyrimidines (C+T): <span id="pyrimidineCountText">10 (50%)</span></span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-900 border border-slate-800 overflow-hidden flex shadow-inner">
+                <div id="purineFillBar" class="h-full bg-gradient-to-r from-emerald-500 to-dna-cyan transition-all duration-300" style="width: 50%" title="Purines (A and G, double-ring bases)"></div>
+                <div id="pyrimidineFillBar" class="h-full bg-gradient-to-r from-purple-500 to-amber-500 transition-all duration-300" style="width: 50%" title="Pyrimidines (C and T, single-ring bases)"></div>
+              </div>
+            </div>
+
+            <p id="purinePyrimidineExplain" class="text-[11px] text-slate-300 leading-relaxed">
+              Compares double-ring purines (A, G) against single-ring pyrimidines (C, T) across your active 20-nt key.
             </p>
           </div>
 
@@ -1671,6 +1747,55 @@
                 <span id="multiFastaSingleStats" class="text-slate-400">0 bp &bull; 50% GC</span>
               </div>
               <div id="multiFastaSingleSeq" class="max-h-20 overflow-y-auto text-[11px] font-mono text-slate-300 break-all leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- Feature 3 (Commit 3): FASTA Header Extractor Pill Bar -->
+          <div id="fastaHeaderExtractorBar" class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition-all">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5 mr-1">
+                <i class="fa-solid fa-heading text-purple-400 text-[10px]"></i>
+                <span>FASTA Headers:</span>
+              </span>
+              <div id="fastaHeaderPillsContainer" class="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                <span class="px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800">Scanning...</span>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-1.5 shrink-0 self-end sm:self-auto">
+              <button
+                type="button"
+                id="undoStripFastaHeadersBtn"
+                onclick="FastaHeaderExtractorModule.undoStrip()"
+                class="hidden px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 text-[10px] font-semibold transition flex items-center space-x-1"
+                title="Restore original FASTA headers"
+              >
+                <i class="fa-solid fa-rotate-left text-[9px]"></i>
+                <span>Restore Headers</span>
+              </button>
+              <span id="normalizeFastaStatusBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono text-[10px] font-bold">
+                Cleaned 0 chars
+              </span>
+              <button
+                type="button"
+                id="normalizeFastaBtn"
+                onclick="FastaNormalizerModule.normalize()"
+                class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-dna-cyan hover:text-white border border-dna-cyan/40 text-[10px] font-semibold transition flex items-center space-x-1 shadow-sm shadow-dna-cyan/10"
+                title="Unwrap multi-line FASTA blocks and strip stray whitespace/digits while preserving valid headers"
+              >
+                <i class="fa-solid fa-broom text-[9px] text-dna-cyan"></i>
+                <span>Normalize FASTA</span>
+              </button>
+              <button
+                type="button"
+                id="stripFastaHeadersBtn"
+                onclick="FastaHeaderExtractorModule.stripHeaders()"
+                class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-purple-300 hover:text-white border border-purple-500/40 text-[10px] font-semibold transition flex items-center space-x-1"
+                title="Remove > header lines and leave pure A/T/C/G sequence lines"
+              >
+                <i class="fa-solid fa-eraser text-[9px]"></i>
+                <span>Strip Headers (Pure A/T/C/G)</span>
+              </button>
             </div>
           </div>
 
@@ -2701,6 +2826,17 @@
               <i class="fa-solid fa-circle-nodes text-[9px] text-amber-400"></i>
               <span id="offTargetClusterSummaryText">0 Clusters</span>
             </span>
+            <!-- Feature 3 (Commit 3): Duplicate / Overlapping Hit Grouping Toggle -->
+            <button
+              type="button"
+              id="toggleDuplicateGroupBtn"
+              onclick="DuplicateHitGroupingModule.toggle()"
+              class="px-2.5 py-0.5 rounded-full text-[10px] font-bold transition border bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-700 flex items-center space-x-1"
+              title="Group identical or overlapping hit coordinates together with a count badge"
+            >
+              <i class="fa-solid fa-object-group text-purple-400 text-[9px]"></i>
+              <span id="toggleDuplicateGroupBtnText">Group Duplicates: OFF</span>
+            </button>
             <button
               type="button"
               id="toggleTripletsTableBtn"
@@ -2783,6 +2919,43 @@
             </div>
           </div>
           <span id="activePamEndingHint" class="text-[11px] text-slate-400 italic">Showing all PAM clasps</span>
+        </div>
+
+        <!-- Feature 1 (Commit 1): PAM-Adjacent (+1) Base Check Strip -->
+        <div id="pamAdjacentBaseStrip" class="px-4 py-2.5 bg-slate-950/75 border-b border-slate-800/80 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+              <i class="fa-solid fa-bracket-curly text-dna-cyan text-[10px]"></i>
+              <span>PAM-Adjacent (+1) Base Check:</span>
+            </span>
+            <div id="pamAdjacentCountsRow" class="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Strong (+1 C/A): <strong id="pamAdjStrongCount">0</strong></span>
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">Neutral (+1 T): <strong id="pamAdjNeutralCount">0</strong></span>
+              <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Weakened (+1 G): <strong id="pamAdjWeakCount">0</strong></span>
+            </div>
+          </div>
+          <p id="pamAdjacentExplainText" class="text-[11px] text-slate-300 leading-relaxed">
+            Inspects the +1 base immediately after each matched PAM tag for Cas9 recognition strength.
+          </p>
+        </div>
+
+        <!-- Feature 1 (Commit 1): Off-Target Hit Span Range Calculator -->
+        <div id="hitSpanRangeStrip" class="px-4 py-2.5 bg-slate-950/80 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+              <i class="fa-solid fa-ruler-horizontal text-dna-cyan text-[11px]"></i>
+              <span>Off-Target Hit Span Range:</span>
+            </span>
+            <span id="hitSpanCoordsBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-slate-900 text-dna-cyan border border-slate-700">
+              bp 0 &rarr; 0 (0 bp span)
+            </span>
+            <span id="hitSpanDistributionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+              Awaiting Hits
+            </span>
+          </div>
+          <p id="hitSpanExplainText" class="text-[11px] text-slate-300 leading-relaxed">
+            Measures the base-pair range between the earliest and latest alignment hits across the FASTA sequence.
+          </p>
         </div>
 
         <!-- Feature 1 (Commit 1): Key Coverage & Density Mini-Map -->
@@ -3829,6 +4002,189 @@
         </div>
       </div>
     </div>
+
+    <!-- Feature 4 (Commit 4): Collapsible Per-Feature Commit & Sync Helper Panel -->
+    <div id="commitSyncHelperCard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div class="p-4 rounded-2xl bg-slate-900/90 border border-dna-cyan/30 shadow-xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-dna-cyan/20 border border-dna-cyan/40 text-dna-cyan flex items-center justify-center text-xs">
+              <i class="fa-brands fa-git-alt"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+                <span>Commit &amp; Sync Helper</span>
+                <span id="commitSyncHelperBadge" class="px-2 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">4/4 Modules Loaded</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Tracks added feature modules, exact Git commands, and author email / branch / remote sync status.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="commitSyncHelperToggleBtn"
+            onclick="CommitSyncHelperModule.toggle()"
+            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-dna-cyan border border-dna-cyan/30 text-[11px] font-semibold transition flex items-center space-x-1.5 self-start sm:self-auto"
+          >
+            <i id="commitSyncHelperIcon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+            <span id="commitSyncHelperToggleText">Open Helper</span>
+          </button>
+        </div>
+
+        <div id="commitSyncHelperBody" class="hidden pt-2 border-t border-slate-800 space-y-3">
+          <div id="commitSyncHelperModules" class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div id="commitSyncHelperCmds" class="space-y-2">
+              <!-- Populated dynamically with per-feature git add / commit / push commands -->
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span>Author Email, Branch &amp; Remote Check</span>
+                </span>
+                <button
+                  type="button"
+                  onclick="CommitSyncHelperModule.copyVerifyCli()"
+                  class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-dna-cyan border border-slate-700 text-[10px] font-mono transition"
+                >
+                  Copy Check CLI
+                </button>
+              </div>
+              <div id="commitSyncHelperChecklist" class="space-y-1.5 text-[11px]">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 4 (Commit 4): Collapsible Atomic Commit & Sync Checklist Card -->
+    <div id="commitSyncChecklistCard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div class="p-4 rounded-2xl bg-slate-900/90 border border-purple-500/30 shadow-xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+                <span>Commit &amp; Sync Checklist</span>
+                <span id="commitSyncChecklistBadge" class="px-2 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">4/4 Modules Synced</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Modular feature tracker with per-feature Git commands and author email / branch / remote sync checks.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="commitSyncChecklistToggleBtn"
+            onclick="CommitSyncChecklistModule.toggle()"
+            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30 text-[11px] font-semibold transition flex items-center space-x-1.5 self-start sm:self-auto"
+          >
+            <i id="commitSyncChecklistIcon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+            <span id="commitSyncChecklistToggleText">Open Checklist</span>
+          </button>
+        </div>
+
+        <div id="commitSyncChecklistBody" class="hidden pt-2 border-t border-slate-800 space-y-3">
+          <div id="commitSyncChecklistModules" class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div id="commitSyncChecklistCmds" class="space-y-2">
+              <!-- Populated dynamically with exact per-feature Git commands -->
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-shield-check"></i>
+                  <span>Repo Author Email, Branch &amp; Remote Check</span>
+                </span>
+                <button
+                  type="button"
+                  onclick="CommitSyncChecklistModule.copyVerifyCli()"
+                  class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 text-[10px] font-mono transition"
+                >
+                  Copy Check CLI
+                </button>
+              </div>
+              <div id="commitSyncChecklistRows" class="space-y-1.5 text-[11px]">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 4 (Commit 4): Collapsible Atomic 50+ Char Commit & Sync Tracker Panel -->
+    <div id="atomicCommitTrackerPanel" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div class="p-4 rounded-2xl bg-slate-900/90 border border-dna-cyan/30 shadow-xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-dna-cyan/20 border border-dna-cyan/40 text-dna-cyan flex items-center justify-center text-xs">
+              <i class="fa-solid fa-code-branch"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+                <span>Commit &amp; Sync Tracker (50+ Char Commits)</span>
+                <span id="atomicCommitTrackerBadge" class="px-2 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">4/4 Modules Active</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Tracks active feature modules, generates 50+ character Git commit commands, and verifies repo sync.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="atomicCommitTrackerToggleBtn"
+            onclick="AtomicCommitSyncTrackerModule.toggle()"
+            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-dna-cyan border border-dna-cyan/30 text-[11px] font-semibold transition flex items-center space-x-1.5 self-start sm:self-auto"
+          >
+            <i id="atomicCommitTrackerIcon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+            <span id="atomicCommitTrackerToggleText">Open Tracker</span>
+          </button>
+        </div>
+
+        <div id="atomicCommitTrackerBody" class="hidden pt-2 border-t border-slate-800 space-y-3">
+          <div id="atomicCommitTrackerModules" class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div id="atomicCommitTrackerCmds" class="space-y-2">
+              <!-- Populated dynamically with 50+ char per-feature git commands -->
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-shield-check"></i>
+                  <span>Author Email, Branch &amp; Pushed Remote Status</span>
+                </span>
+                <button
+                  type="button"
+                  onclick="AtomicCommitSyncTrackerModule.copyVerifyCli()"
+                  class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-dna-cyan border border-slate-700 text-[10px] font-mono transition"
+                >
+                  Copy Check CLI
+                </button>
+              </div>
+              <div id="atomicCommitTrackerChecklist" class="space-y-1.5 text-[11px]">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </footer>
 
   <!-- Application Logic -->
@@ -3937,15 +4293,22 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       // Initialize Feature 1 (Grip Strength), Feature 2 (What-If Strip), Feature 4 (Recent Runs)
       const initGrna = document.getElementById('grnaInput').value;
       updateGripStrengthMeter(initGrna);
+      if (typeof SlotCounterBadgeModule !== 'undefined') SlotCounterBadgeModule.update(initGrna, initGrna);
       if (typeof DinucleotideStabilityModule !== 'undefined') DinucleotideStabilityModule.update(initGrna);
       if (typeof HomopolymerDetectorModule !== 'undefined') HomopolymerDetectorModule.inspect(initGrna);
       if (typeof TerminalEndStabilityModule !== 'undefined') TerminalEndStabilityModule.evaluate(initGrna);
       if (typeof GcSkewBalanceModule !== 'undefined') GcSkewBalanceModule.update();
+      if (typeof GcContentBandModule !== 'undefined') GcContentBandModule.update(initGrna);
+      if (typeof PurinePyrimidineModule !== 'undefined') PurinePyrimidineModule.update(initGrna);
       if (typeof MultiFastaSwitcherModule !== 'undefined') MultiFastaSwitcherModule.refreshTabs();
+      if (typeof FastaHeaderExtractorModule !== 'undefined') FastaHeaderExtractorModule.refresh();
       if (typeof BuildCommitTrackerModule !== 'undefined') BuildCommitTrackerModule.render();
       if (typeof SyncAssistantModule !== 'undefined') SyncAssistantModule.render();
       if (typeof FeatureReleaseLogModule !== 'undefined') FeatureReleaseLogModule.render();
       if (typeof CommitSyncLogModule !== 'undefined') CommitSyncLogModule.render();
+      if (typeof CommitSyncHelperModule !== 'undefined') CommitSyncHelperModule.render();
+      if (typeof CommitSyncChecklistModule !== 'undefined') CommitSyncChecklistModule.render();
+      if (typeof AtomicCommitSyncTrackerModule !== 'undefined') AtomicCommitSyncTrackerModule.render();
       renderWhatIfStrip();
       updateExpectedOutcomePreview(el.value, document.getElementById('pamSelect').value);
       initRecentRuns();
@@ -4003,8 +4366,12 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
     }
 
     function handleGrnaInput(el) {
+      const rawBeforeSanitize = el.value;
       el.value = el.value.replace(/[^acgtuACGTU]/g, '').toUpperCase();
       const len = el.value.length;
+      if (typeof SlotCounterBadgeModule !== 'undefined') {
+        SlotCounterBadgeModule.update(el.value, rawBeforeSanitize);
+      }
       document.getElementById('grnaLengthCounter').textContent = `${len}/20 nt`;
       const icon = document.getElementById('grnaStatusIcon');
       if (len === 20) {
@@ -5239,6 +5606,8 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       if (typeof HitPresetFilterModule !== 'undefined') HitPresetFilterModule.updateReadout(data.total_hits);
       if (typeof SpecificityRatioGaugeModule !== 'undefined') SpecificityRatioGaugeModule.update();
       if (typeof HitClusterBadgeModule !== 'undefined') HitClusterBadgeModule.annotate(cachedHits);
+      if (typeof PamAdjacentBaseModule !== 'undefined') PamAdjacentBaseModule.evaluate(cachedHits);
+      if (typeof HitSpanRangeModule !== 'undefined') HitSpanRangeModule.update(cachedHits);
       document.getElementById('resultsSection').classList.remove('hidden');
 
       const highCount = cachedHits.filter(h => h.cleavage_tier === "High").length;
@@ -5332,7 +5701,16 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
         }, null);
       }
 
-      cachedHits.forEach((hit, idx) => {
+      const displayEntries = (typeof DuplicateHitGroupingModule !== 'undefined' && DuplicateHitGroupingModule.isEnabled())
+        ? DuplicateHitGroupingModule.groupHits(cachedHits)
+        : cachedHits.map((hit, origIdx) => ({ hit, origIdx, groupCount: 1, groupRange: null }));
+
+      if (typeof DuplicateHitGroupingModule !== 'undefined') {
+        DuplicateHitGroupingModule.updateTableMeta(displayEntries.length, cachedHits.length);
+      }
+
+      displayEntries.forEach(({ hit, origIdx, groupCount, groupRange }) => {
+        const idx = origIdx;
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-800/70 cursor-pointer transition border-b border-slate-800/40 group";
         tr.onclick = (e) => {
@@ -5545,7 +5923,10 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
         tr.innerHTML = `
           <td class="px-4 py-3 font-sans text-slate-200 font-medium truncate max-w-[160px]">${hit.target_name}</td>
           <td class="px-4 py-3 text-slate-400 font-mono text-[11px]">
-            <div>${hit.start_pos} - ${hit.end_pos}</div>
+            <div class="flex items-center space-x-1.5">
+              <span>${hit.start_pos} - ${hit.end_pos}</span>
+              ${groupCount > 1 ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-purple-500/25 text-purple-200 border border-purple-500/50" title="Collapsed ${groupCount} identical or overlapping hits spanning ${groupRange}">&times;${groupCount} Grouped</span>` : ''}
+            </div>
             ${nearestMatchMeterHtml}
             ${hit.isCollision ? '<span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono mt-0.5" title="Direct steric overlap (<23 bp)"><i class="fa-solid fa-arrows-to-circle text-[8px]"></i><span>Collision (<23 bp)</span></span>' : (hit.isCrowded ? `<span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono mt-0.5" title="Close proximity neighbor within 60 bp"><i class="fa-solid fa-people-arrows text-[8px]"></i><span>Crowded (${hit.closestDist} bp)</span></span>` : '')}
             ${hit._clusterInfo ? `<span class="inline-flex items-center space-x-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/40 font-mono mt-0.5" title="Cluster #${hit._clusterInfo.clusterId}: ${hit._clusterInfo.clusterSize} hits grouped within ${hit._clusterInfo.windowSpanBp} bp on ${hit.target_name}"><i class="fa-solid fa-layer-group text-[8px] text-purple-400"></i><span>Cluster Alert (#${hit._clusterInfo.clusterId} &bull; ${hit._clusterInfo.clusterSize} hits)</span></span>` : ''}
@@ -5574,6 +5955,7 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
               <span class="inline-flex items-center px-1.5 py-0.5 rounded ${hit.pam_locked === false ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-purple-500/20 text-dna-purple border-purple-500/40'} border font-bold text-[11px]" title="${hit.pam_locked === false ? 'Hidden look-alike: matches key without active PAM clasp' : 'Valid PAM Motif'}">
                 ${hit.pam_sequence}${hit.pam_locked === false ? ' <span class="ml-1 text-[8px] uppercase opacity-90">(No PAM)</span>' : ''}
               </span>
+              ${hit._pamAdjHtml || ''}
             </div>
           </td>
           <!-- Feature 4: Risk Concentration 20-Segment Mini-Bar -->
@@ -5600,8 +5982,20 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
             </div>
           </td>
           <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full ${hit.mismatches === 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300'} font-bold">${hit.mismatches}</span></td>
-          <td class="px-4 py-3 text-right font-medium text-slate-200">${mitLabel}</td>
-          <td class="px-4 py-3 text-right font-bold ${hit.cfd_score >= 0.5 ? 'text-rose-400' : (hit.cfd_score >= 0.1 ? 'text-amber-400' : 'text-emerald-400')}">${cfdLabel}</td>
+          <td class="px-4 py-3 text-right font-medium text-slate-200" title="${typeof HitScoreBreakdownModule !== 'undefined' ? HitScoreBreakdownModule.getTooltip(hit) : ''}">
+            <div class="flex flex-col items-end space-y-0.5">
+              <span>${mitLabel}</span>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); HitScoreBreakdownModule.toggleRow(${idx}, this);"
+                class="text-[9px] px-1.5 py-0.2 rounded bg-slate-900 hover:bg-dna-cyan hover:text-slate-950 text-dna-cyan border border-dna-cyan/30 font-mono transition"
+                title="Expand score components (match points, mismatch penalties, PAM weight)"
+              >
+                <i class="fa-solid fa-caret-down text-[8px] mr-0.5"></i>Breakdown
+              </button>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-right font-bold ${hit.cfd_score >= 0.5 ? 'text-rose-400' : (hit.cfd_score >= 0.1 ? 'text-amber-400' : 'text-emerald-400')}" title="${typeof HitScoreBreakdownModule !== 'undefined' ? HitScoreBreakdownModule.getTooltip(hit) : ''}">${cfdLabel}</td>
           <td class="px-4 py-3 text-center"><span class="px-2.5 py-0.5 text-[11px] rounded-full border ${tierBadgeClass} font-semibold">${tierLabel}</span></td>
           <td class="px-4 py-3 text-center text-dna-cyan group-hover:text-white transition">
             <div class="inline-flex items-center space-x-1.5">
@@ -5977,6 +6371,12 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       }
       if (typeof GcSkewBalanceModule !== 'undefined') {
         GcSkewBalanceModule.update();
+      }
+      if (typeof GcContentBandModule !== 'undefined') {
+        GcContentBandModule.update(cleanSeq);
+      }
+      if (typeof PurinePyrimidineModule !== 'undefined') {
+        PurinePyrimidineModule.update(cleanSeq);
       }
       const len = cleanSeq.length;
       const gcCount = (cleanSeq.match(/[GC]/g) || []).length;
@@ -12699,6 +13099,1203 @@ git commit -m "${entry.commitMsg}"\ngit push origin main`;
 
       function copyVerifyCli() {
         copyStr('git config user.email ; git branch --show-current ; git status -sb ; git ls-remote origin refs/heads/main', 'Copied repo identity & remote push check CLI!');
+      }
+
+      return { render, toggle, copyVerifyCli };
+    })();
+
+    // ========================================================================
+    // MODULE 29: PAM-ADJACENT (+1) NUCLEOTIDE BASE CHECK
+    // ========================================================================
+    const PamAdjacentBaseModule = (() => {
+      function buildFastaMap() {
+        const raw = (document.getElementById('targetFasta')?.value || '').trim() || SAMPLE_CH19;
+        const lines = raw.split(/\r?\n/);
+        const map = {};
+        let hdr = 'Sequence_1';
+        let parts = [];
+        for (const l of lines) {
+          const t = l.trim();
+          if (t.startsWith('>')) {
+            if (parts.length > 0) {
+              map[hdr] = parts.join('');
+              parts = [];
+            }
+            hdr = t.substring(1).trim() || 'Sequence_1';
+          } else if (t) {
+            parts.push(t.toUpperCase().replace(/[^ACGTN]/g, ''));
+          }
+        }
+        if (parts.length > 0) map[hdr] = parts.join('');
+        return map;
+      }
+
+      function gradeNeighborBase(base) {
+        if (!base || !/^[ACGT]$/.test(base)) {
+          return {
+            tier: 'edge',
+            label: 'Edge',
+            pillClass: 'bg-slate-800 text-slate-400 border-slate-700',
+            note: 'DNA edge ends right at PAM (no +1 neighbor).'
+          };
+        }
+        if (base === 'C' || base === 'A') {
+          return {
+            tier: 'strong',
+            label: 'Strong',
+            pillClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+            note: `+1 ${base} supports strong Cas9 PAM recognition and docking.`
+          };
+        }
+        if (base === 'G') {
+          return {
+            tier: 'weak',
+            label: 'Weak',
+            pillClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+            note: '+1 G adjacent to NGG weakens PAM binding reliability (Doench +1 disfavored base).'
+          };
+        }
+        return {
+          tier: 'neutral',
+          label: 'Neutral',
+          pillClass: 'bg-slate-800 text-slate-300 border-slate-700',
+          note: '+1 T gives standard moderate PAM recognition.'
+        };
+      }
+
+      function evaluate(hits) {
+        const elStrong = document.getElementById('pamAdjStrongCount');
+        const elNeutral = document.getElementById('pamAdjNeutralCount');
+        const elWeak = document.getElementById('pamAdjWeakCount');
+        const explain = document.getElementById('pamAdjacentExplainText');
+
+        if (!Array.isArray(hits) || hits.length === 0) {
+          if (elStrong) elStrong.textContent = '0';
+          if (elNeutral) elNeutral.textContent = '0';
+          if (elWeak) elWeak.textContent = '0';
+          if (explain) explain.textContent = 'Run an alignment scan to inspect the +1 nucleotide immediately following each matched PAM motif.';
+          return;
+        }
+
+        const fastaMap = buildFastaMap();
+        const firstKey = Object.keys(fastaMap)[0];
+        let strongCnt = 0;
+        let neutralCnt = 0;
+        let weakCnt = 0;
+
+        hits.forEach(hit => {
+          const seq = fastaMap[hit.target_name] || (firstKey ? fastaMap[firstKey] : '') || '';
+          const pamLen = (hit.pam_sequence || 'NGG').length;
+          const winLen = 20 + pamLen;
+          let adjBase = '';
+
+          if (seq.length > 0 && hit.start_pos >= 0) {
+            if (hit.strand === '+') {
+              adjBase = seq[hit.start_pos + winLen] || '';
+            } else {
+              const rawPrev = hit.start_pos > 0 ? seq[hit.start_pos - 1] : '';
+              adjBase = rawPrev ? reverseComplement(rawPrev) : '';
+            }
+          }
+
+          const g = gradeNeighborBase(adjBase);
+          if (g.tier === 'strong') strongCnt++;
+          else if (g.tier === 'neutral') neutralCnt++;
+          else if (g.tier === 'weak') weakCnt++;
+
+          hit._pamAdjBase = adjBase || '·';
+          hit._pamAdjHtml = `<span class="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${g.pillClass}" title="PAM-Adjacent (+1) Base: ${adjBase || 'Edge'} (${g.label}) — ${g.note}">+1:${adjBase || '·'}</span>`;
+        });
+
+        if (elStrong) elStrong.textContent = strongCnt;
+        if (elNeutral) elNeutral.textContent = neutralCnt;
+        if (elWeak) elWeak.textContent = weakCnt;
+
+        const exactHit = hits.find(h => h.mismatches === 0) || hits[0];
+        const topGrade = gradeNeighborBase(exactHit ? exactHit._pamAdjBase : '');
+        if (explain && exactHit) {
+          if (topGrade.tier === 'strong') {
+            explain.innerHTML = `<strong class="text-emerald-300">Primary Hit (+1 ${exactHit._pamAdjBase}):</strong> Neighboring base immediately after <code>${exactHit.pam_sequence}</code> supports strong PAM recognition and reliable Cas9 anchoring.`;
+          } else if (topGrade.tier === 'weak') {
+            explain.innerHTML = `<strong class="text-amber-300">Primary Hit (+1 G Warning):</strong> Having <code>G</code> immediately after <code>${exactHit.pam_sequence}</code> softens Cas9 recognition and can lower binding reliability.`;
+          } else {
+            explain.innerHTML = `<strong class="text-dna-cyan">Primary Hit (+1 ${exactHit._pamAdjBase}):</strong> ${topGrade.note}`;
+          }
+        }
+      }
+
+      return { evaluate };
+    })();
+
+    // ========================================================================
+    // MODULE 30: LIVE 20-NT SEQUENCE LENGTH & SLOT COUNTER BADGE
+    // ========================================================================
+    const SlotCounterBadgeModule = (() => {
+      function update(cleanSeq, rawSeq) {
+        const badge = document.getElementById('slotCounterBadge');
+        const textEl = document.getElementById('slotCounterBadgeText');
+        const trimBtn = document.getElementById('slotCounterTrimBtn');
+        if (!badge || !textEl) return;
+
+        const clean = (cleanSeq || '').toUpperCase().replace(/[^ACGT]/g, '');
+        const raw = (rawSeq !== undefined ? rawSeq : clean).trim();
+        const hadInvalid = /[^ACGTUacgtu]/.test(raw);
+        const len = clean.length;
+        const remaining = 20 - len;
+
+        if (len > 20) {
+          const extra = len - 20;
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/50 flex items-center space-x-1 animate-pulse transition-all';
+          badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-[9px]"></i><span id="slotCounterBadgeText">Too Long: ${len}/20 (+${extra} extra)</span>`;
+          if (trimBtn) trimBtn.classList.remove('hidden');
+        } else if (len === 20) {
+          badge.className = hadInvalid
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center space-x-1 transition-all'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1 transition-all';
+          badge.innerHTML = hadInvalid
+            ? '<i class="fa-solid fa-filter text-[9px]"></i><span id="slotCounterBadgeText">20/20 A,T,C,G (Invalid Chars Removed)</span>'
+            : '<i class="fa-solid fa-check-double text-[9px]"></i><span id="slotCounterBadgeText">20/20 A,T,C,G &bull; 0 slots left</span>';
+          if (trimBtn) trimBtn.classList.add('hidden');
+        } else {
+          badge.className = hadInvalid
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 flex items-center space-x-1 transition-all'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center space-x-1 transition-all';
+          badge.innerHTML = hadInvalid
+            ? `<i class="fa-solid fa-circle-exclamation text-[9px]"></i><span id="slotCounterBadgeText">${len}/20 A,T,C,G &bull; ${remaining} left (Non-ATCG Stripped)</span>`
+            : `<i class="fa-solid fa-hourglass-half text-[9px]"></i><span id="slotCounterBadgeText">${len}/20 A,T,C,G &bull; ${remaining} slot${remaining === 1 ? '' : 's'} left</span>`;
+          if (trimBtn) trimBtn.classList.add('hidden');
+        }
+      }
+
+      function trimTo20() {
+        const input = document.getElementById('grnaInput');
+        if (!input) return;
+        const trimmed = input.value.toUpperCase().replace(/[^ACGT]/g, '').slice(0, 20);
+        input.value = trimmed;
+        handleGrnaInput(input);
+        showToast('Trimmed extra nucleotides to exact 20-nt sequence.');
+      }
+
+      return { update, trimTo20 };
+    })();
+
+    // ========================================================================
+    // MODULE 31: DUPLICATE & OVERLAPPING HIT GROUPING TOGGLE
+    // ========================================================================
+    const DuplicateHitGroupingModule = (() => {
+      let enabled = false;
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      function groupHits(hits) {
+        if (!Array.isArray(hits) || hits.length === 0) return [];
+
+        const indexed = hits.map((hit, origIdx) => ({ hit, origIdx }));
+        // Group hits on the same locus whose coordinates are identical or overlap within <= 5 bp
+        const sorted = [...indexed].sort((a, b) =>
+          (a.hit.target_name || '').localeCompare(b.hit.target_name || '') ||
+          (a.hit.start_pos - b.hit.start_pos)
+        );
+
+        const groups = [];
+        for (const item of sorted) {
+          const last = groups[groups.length - 1];
+          if (
+            last &&
+            last.locus === (item.hit.target_name || '') &&
+            item.hit.start_pos <= last.maxEnd + 5 &&
+            item.hit.end_pos >= last.minStart - 5
+          ) {
+            last.items.push(item);
+            last.minStart = Math.min(last.minStart, item.hit.start_pos);
+            last.maxEnd = Math.max(last.maxEnd, item.hit.end_pos);
+          } else {
+            groups.push({
+              locus: item.hit.target_name || '',
+              minStart: item.hit.start_pos,
+              maxEnd: item.hit.end_pos,
+              items: [item]
+            });
+          }
+        }
+
+        // Choose best representative (fewest mismatches, highest MIT score) per group
+        return groups.map(g => {
+          const best = [...g.items].sort((a, b) =>
+            (a.hit.mismatches - b.hit.mismatches) ||
+            (b.hit.mit_score - a.hit.mit_score) ||
+            (b.hit.cfd_score - a.hit.cfd_score)
+          )[0];
+
+          return {
+            hit: best.hit,
+            origIdx: best.origIdx,
+            groupCount: g.items.length,
+            groupRange: `bp ${g.minStart}–${g.maxEnd}`
+          };
+        }).sort((a, b) => a.origIdx - b.origIdx);
+      }
+
+      function updateTableMeta(shownCount, totalCount) {
+        const txtEl = document.getElementById('toggleDuplicateGroupBtnText');
+        const countBadge = document.getElementById('tableCountBadge');
+        if (txtEl) {
+          txtEl.textContent = enabled
+            ? `Grouped: ${shownCount}/${totalCount}`
+            : 'Group Duplicates: OFF';
+        }
+        if (countBadge && enabled) {
+          countBadge.textContent = `${shownCount} groups (${totalCount} hits)`;
+        }
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        const btn = document.getElementById('toggleDuplicateGroupBtn');
+        const txt = document.getElementById('toggleDuplicateGroupBtnText');
+        if (btn && txt) {
+          btn.className = enabled
+            ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold transition border bg-purple-500/25 text-purple-200 border-purple-500/50 flex items-center space-x-1 shadow-sm shadow-purple-500/15'
+            : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold transition border bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-700 flex items-center space-x-1';
+          if (!enabled) txt.textContent = 'Group Duplicates: OFF';
+        }
+
+        if (cachedHits && cachedHits.length > 0) {
+          renderTableRows();
+          if (!enabled) {
+            const countBadge = document.getElementById('tableCountBadge');
+            if (countBadge) countBadge.textContent = `${cachedHits.length} hits`;
+          }
+        }
+        if (typeof logSessionCheckpoint === 'function') {
+          logSessionCheckpoint('tune', 'results', `${enabled ? 'enabled' : 'disabled'} duplicate coordinate grouping`, 'Toggled collapsing of identical/overlapping locus coordinates');
+        }
+        showToast(enabled ? 'Grouped duplicate & overlapping match coordinates!' : 'Showing all individual hit rows.');
+      }
+
+      return { isEnabled, groupHits, updateTableMeta, toggle };
+    })();
+
+    // ========================================================================
+    // MODULE 32: PER-FEATURE COMMIT & SYNC HELPER PANEL
+    // ========================================================================
+    const CommitSyncHelperModule = (() => {
+      const CHECK_KEY = 'geneweaver_commit_sync_helper_checks_v1';
+      let isOpen = false;
+      const FILES = ['index.html', 'app/static/index.html', 'docs/index.html'];
+
+      const MODULES = [
+        {
+          moduleName: 'PamAdjacentBaseModule',
+          title: 'PAM-Adjacent (+1) Base Check',
+          commit: 'feat(pam): inspect nucleotide base immediately adjacent to matched PAM motif',
+          check: () => typeof PamAdjacentBaseModule !== 'undefined'
+        },
+        {
+          moduleName: 'SlotCounterBadgeModule',
+          title: '20-nt Sequence Length & Slot Counter Badge',
+          commit: 'feat(validation): show live 20-nt character count and remaining slots beside input',
+          check: () => typeof SlotCounterBadgeModule !== 'undefined'
+        },
+        {
+          moduleName: 'DuplicateHitGroupingModule',
+          title: 'Duplicate & Overlapping Hit Grouping Toggle',
+          commit: 'feat(results): group repeated or overlapping match coordinates in alignment table',
+          check: () => typeof DuplicateHitGroupingModule !== 'undefined'
+        },
+        {
+          moduleName: 'CommitSyncHelperModule',
+          title: 'Per-Feature Commit & Sync Helper',
+          commit: 'feat(sync): add collapsible per-feature git commit command generator and sync check',
+          check: () => true
+        }
+      ];
+
+      const VERIFY_ITEMS = [
+        { id: 'email', label: 'Git author email matches repo contributor', cmd: 'git config user.email → mattadinu9704637774@gmail.com' },
+        { id: 'branch', label: 'Active branch confirmed on main', cmd: 'git branch --show-current → main' },
+        { id: 'remote', label: 'Remote push status verified against origin/main', cmd: 'git status -sb ; git ls-remote origin refs/heads/main' }
+      ];
+
+      function copyCli(str, msg) {
+        navigator.clipboard.writeText(str).then(() => {
+          showToast(msg || 'Copied Git command!');
+        }).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copied Git command!');
+        });
+      }
+
+      function getChecks() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function toggleCheck(id) {
+        const cur = getChecks();
+        cur[id] = !cur[id];
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(cur)); } catch (e) {}
+        render();
+      }
+
+      function render() {
+        const modEl = document.getElementById('commitSyncHelperModules');
+        const cmdsEl = document.getElementById('commitSyncHelperCmds');
+        const chkEl = document.getElementById('commitSyncHelperChecklist');
+        const badgeEl = document.getElementById('commitSyncHelperBadge');
+
+        let activeCount = 0;
+        if (modEl) {
+          modEl.innerHTML = '';
+          MODULES.forEach(m => {
+            const active = Boolean(m.check());
+            if (active) activeCount++;
+            const pill = document.createElement('span');
+            pill.className = active
+              ? 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1'
+              : 'px-2 py-0.5 rounded bg-slate-950 text-slate-500 border border-slate-800';
+            pill.innerHTML = `<i class="fa-solid ${active ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark'} text-[9px]"></i><span>${m.moduleName}</span>`;
+            modEl.appendChild(pill);
+          });
+        }
+
+        if (badgeEl) badgeEl.textContent = `${activeCount}/${MODULES.length} Modules Loaded`;
+
+        if (cmdsEl) {
+          cmdsEl.innerHTML = '';
+          const filesArg = FILES.join(' ');
+          MODULES.forEach((m, idx) => {
+            const cmd = `git add ${filesArg} ; git commit -m "${m.commit}" ; git push origin main`;
+            const card = document.createElement('div');
+            card.className = 'p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-white">${idx + 1}. ${m.title}</span>
+                <button type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-dna-cyan hover:text-slate-950 text-dna-cyan border border-slate-700 text-[10px] font-bold transition shrink-0">
+                  Copy Git Cmd
+                </button>
+              </div>
+              <div class="text-[10px] font-mono text-purple-300">${m.commit}</div>
+              <div class="text-[10px] font-mono text-slate-400 truncate" title="${cmd}">${cmd}</div>
+            `;
+            card.querySelector('button').onclick = () => copyCli(cmd, `Copied Git command for ${m.title}`);
+            cmdsEl.appendChild(card);
+          });
+        }
+
+        if (chkEl) {
+          const saved = getChecks();
+          chkEl.innerHTML = '';
+          VERIFY_ITEMS.forEach(item => {
+            const done = Boolean(saved[item.id]);
+            const label = document.createElement('label');
+            label.className = 'flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 hover:border-slate-700 cursor-pointer transition';
+            label.innerHTML = `
+              <div class="flex items-start space-x-2">
+                <input type="checkbox" ${done ? 'checked' : ''} class="mt-0.5 rounded bg-slate-950 border-slate-700 text-emerald-500" />
+                <div>
+                  <div class="${done ? 'line-through text-slate-500' : 'text-slate-200 font-medium'}">${item.label}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${item.cmd}</div>
+                </div>
+              </div>
+              <span class="text-[9px] px-1.5 py-0.2 rounded font-mono ${done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${done ? 'OK' : 'VERIFY'}</span>
+            `;
+            label.querySelector('input').onchange = () => toggleCheck(item.id);
+            chkEl.appendChild(label);
+          });
+        }
+      }
+
+      function toggle() {
+        const body = document.getElementById('commitSyncHelperBody');
+        const icon = document.getElementById('commitSyncHelperIcon');
+        const text = document.getElementById('commitSyncHelperToggleText');
+        if (!body) return;
+        isOpen = !isOpen;
+        if (isOpen) {
+          render();
+          body.classList.remove('hidden');
+          if (icon) icon.classList.add('rotate-180');
+          if (text) text.textContent = 'Close Helper';
+        } else {
+          body.classList.add('hidden');
+          if (icon) icon.classList.remove('rotate-180');
+          if (text) text.textContent = 'Open Helper';
+        }
+      }
+
+      function copyVerifyCli() {
+        copyCli('git config user.email ; git branch --show-current ; git status -sb ; git ls-remote origin refs/heads/main', 'Copied email, branch & remote verification command!');
+      }
+
+      return { render, toggle, copyVerifyCli };
+    })();
+
+    // ========================================================================
+    // MODULE 33: GC-CONTENT STABILITY BAND INDICATOR (LOW / BALANCED / HIGH)
+    // ========================================================================
+    const GcContentBandModule = (() => {
+      function update(rawSeq) {
+        const cleanSeq = (rawSeq || '').toUpperCase().replace(/[^ACGT]/g, '');
+        const pctPill = document.getElementById('gcBandExactPctPill');
+        const tempLabel = document.getElementById('gcBandTempLabel');
+        const zoneBadge = document.getElementById('gcBandZoneBadge');
+        const zoneLow = document.getElementById('gcBandZoneLow');
+        const zoneBal = document.getElementById('gcBandZoneBalanced');
+        const zoneHigh = document.getElementById('gcBandZoneHigh');
+        const explain = document.getElementById('gcBandExplainText');
+
+        if (!pctPill || !zoneBadge || !explain) return;
+
+        const len = cleanSeq.length;
+        const gc = (cleanSeq.match(/[GC]/g) || []).length;
+        const at = len - gc;
+        const pct = len > 0 ? Math.round((gc / len) * 100) : 0;
+        const wallaceTm = (at * 2) + (gc * 4);
+
+        pctPill.textContent = `${pct}% GC (${gc}/${len || 0})`;
+        if (tempLabel) tempLabel.innerHTML = `Est. Tm: ${wallaceTm}&deg;C`;
+
+        const idleCls = 'py-1.5 px-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-500 transition-all';
+        if (zoneLow) zoneLow.className = idleCls;
+        if (zoneBal) zoneBal.className = idleCls;
+        if (zoneHigh) zoneHigh.className = idleCls;
+
+        if (len === 0) {
+          zoneBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700';
+          zoneBadge.textContent = 'No Sequence';
+          explain.textContent = 'Enter a 20-letter (A, T, C, G) protospacer sequence to classify its GC stability band.';
+          return;
+        }
+
+        if (pct < 40) {
+          if (zoneLow) zoneLow.className = 'py-1.5 px-2 rounded-lg border border-amber-500/50 bg-amber-500/20 text-amber-300 shadow-sm shadow-amber-500/15 transition-all';
+          zoneBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          zoneBadge.textContent = 'Low GC Band (<40%)';
+          explain.innerHTML = `<strong class="text-amber-300">Low GC Band (${pct}%):</strong> A/T-dominated duplexes rely on weaker double hydrogen bonds (Est. Tm ${wallaceTm}&deg;C), lowering hybridization stability and reducing Cas9 cleavage persistence.`;
+        } else if (pct <= 60) {
+          if (zoneBal) zoneBal.className = 'py-1.5 px-2 rounded-lg border border-emerald-500/50 bg-emerald-500/20 text-emerald-300 shadow-sm shadow-emerald-500/15 transition-all';
+          zoneBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+          zoneBadge.textContent = 'Balanced GC Band (40–60%)';
+          explain.innerHTML = `<strong class="text-emerald-300">Balanced GC Band (${pct}%):</strong> Optimal mix of triple-bonded G/C and flexible A/T bases (Est. Tm ${wallaceTm}&deg;C) delivers crisp target lock stability without sticky off-target drag.`;
+        } else {
+          if (zoneHigh) zoneHigh.className = 'py-1.5 px-2 rounded-lg border border-purple-500/50 bg-purple-500/20 text-purple-300 shadow-sm shadow-purple-500/15 transition-all';
+          zoneBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40';
+          zoneBadge.textContent = 'High GC Band (>60%)';
+          explain.innerHTML = `<strong class="text-purple-300">High GC Band (${pct}%):</strong> Dense triple hydrogen-bond G/C content raises melting energy (Est. Tm ${wallaceTm}&deg;C) and stabilizes mismatched look-alike duplexes, increasing off-target or self-folding risk.`;
+        }
+      }
+
+      return { update };
+    })();
+
+    // ========================================================================
+    // MODULE 34: HIT SCORE BREAKDOWN TOOLTIP & EXPANDABLE ROW
+    // ========================================================================
+    const HitScoreBreakdownModule = (() => {
+      function getPamWeightInfo(pamSeq, pamLocked) {
+        if (pamLocked === false) {
+          return { weight: 0.0, label: `${pamSeq} (0.00x — PAM-Free)` };
+        }
+        const p = (pamSeq || 'NGG').toUpperCase();
+        if (typeof CFD_PAM_FACTORS !== 'undefined' && CFD_PAM_FACTORS[p]) {
+          return { weight: CFD_PAM_FACTORS[p], label: `${p} (${CFD_PAM_FACTORS[p].toFixed(2)}x)` };
+        }
+        if (p.endsWith('GG')) return { weight: 1.0, label: `${p} (1.00x Canonical)` };
+        if (p.endsWith('AG')) return { weight: 0.259, label: `${p} (0.26x Non-canonical)` };
+        if (p.endsWith('GA')) return { weight: 0.069, label: `${p} (0.07x Engineered)` };
+        return { weight: 0.05, label: `${p} (0.05x Low)` };
+      }
+
+      function computeComponents(hit) {
+        const query = (document.getElementById('grnaInput')?.value || '').toUpperCase().trim();
+        const mmList = [];
+        for (let i = 0; i < 20; i++) {
+          const pos = i + 1;
+          const q = query[i] || 'N';
+          const t = (hit.sequence || '')[i] || 'N';
+          if (q !== t) {
+            const w = (typeof MIT_WEIGHTS !== 'undefined' && MIT_WEIGHTS[pos]) ? MIT_WEIGHTS[pos] : 0.5;
+            mmList.push({
+              pos,
+              guide: q,
+              dna: t,
+              isSeed: pos >= 13,
+              penaltyPct: Math.round(w * 100)
+            });
+          }
+        }
+        const exactMatchBases = 20 - mmList.length;
+        const baseMatchPct = Math.round((exactMatchBases / 20) * 100);
+        const pamInfo = getPamWeightInfo(hit.pam_sequence, hit.pam_locked);
+        return { exactMatchBases, baseMatchPct, mmList, pamInfo };
+      }
+
+      function getTooltip(hit) {
+        if (!hit) return '';
+        const c = computeComponents(hit);
+        const penStr = c.mmList.length > 0
+          ? c.mmList.map(m => `Pos ${m.pos} (-${m.penaltyPct}%)`).join(', ')
+          : 'None (0 penalties)';
+        return `Match Points: ${c.exactMatchBases}/20 (${c.baseMatchPct}%) | Penalties: ${penStr} | PAM Weight: ${c.pamInfo.label}`;
+      }
+
+      function toggleRow(hitIdx, btnEl) {
+        const hit = cachedHits[hitIdx];
+        if (!hit || !btnEl) return;
+        const parentTr = btnEl.closest('tr');
+        if (!parentTr) return;
+
+        // Check if breakdown sub-row is already open right beneath parentTr
+        const nextTr = parentTr.nextElementSibling;
+        if (nextTr && nextTr.classList.contains('score-breakdown-row') && nextTr.dataset.hitIdx === String(hitIdx)) {
+          nextTr.remove();
+          btnEl.innerHTML = '<i class="fa-solid fa-caret-down text-[8px] mr-0.5"></i>Breakdown';
+          return;
+        }
+
+        const c = computeComponents(hit);
+        const colSpan = parentTr.closest('table')?.querySelectorAll('thead th').length || 12;
+
+        const detailTr = document.createElement('tr');
+        detailTr.className = 'score-breakdown-row bg-slate-950/95 border-b border-dna-cyan/30';
+        detailTr.dataset.hitIdx = String(hitIdx);
+
+        const penaltiesHtml = c.mmList.length === 0
+          ? '<span class="text-emerald-400 font-semibold">0 mismatch penalties (100% canonical pairing)</span>'
+          : c.mmList.map(m =>
+              `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] border ${m.isSeed ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}">Pos ${m.pos} (${m.guide}&rarr;${m.dna}): -${m.penaltyPct}% ${m.isSeed ? 'Seed' : 'Distal'}</span>`
+            ).join(' ');
+
+        detailTr.innerHTML = `
+          <td colspan="${colSpan}" class="px-4 py-3">
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">1. Exact Match Base Points</div>
+                <div class="font-mono text-emerald-400 font-bold">${c.exactMatchBases} / 20 Matched (${c.baseMatchPct}% Base Match)</div>
+                <div class="text-[10px] text-slate-400">Resulting MIT: <strong class="text-white">${hit.mit_score.toFixed(1)}%</strong></div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">2. Mismatch Penalties</div>
+                <div class="flex flex-wrap gap-1">${penaltiesHtml}</div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">3. PAM Alignment Weight</div>
+                <div class="font-mono text-dna-purple font-bold">${c.pamInfo.label}</div>
+                <div class="text-[10px] text-slate-400">Resulting CFD Rate: <strong class="text-dna-cyan">${(hit.cfd_score * 100).toFixed(1)}%</strong></div>
+              </div>
+            </div>
+          </td>
+        `;
+
+        parentTr.parentNode.insertBefore(detailTr, parentTr.nextSibling);
+        btnEl.innerHTML = '<i class="fa-solid fa-caret-up text-[8px] mr-0.5"></i>Hide';
+      }
+
+      return { getTooltip, toggleRow };
+    })();
+
+    // ========================================================================
+    // MODULE 35: FASTA HEADER EXTRACTOR PILL & PURE A/T/C/G STRIPPER
+    // ========================================================================
+    const FastaHeaderExtractorModule = (() => {
+      let backupBeforeStrip = null;
+
+      function extractHeaders(rawText) {
+        const lines = (rawText || '').split(/\r?\n/);
+        const headers = [];
+        for (const l of lines) {
+          const t = l.trim();
+          if (t.startsWith('>')) {
+            const title = t.substring(1).trim() || '(Untitled Header)';
+            headers.push(title);
+          }
+        }
+        return headers;
+      }
+
+      function refresh() {
+        const fastaEl = document.getElementById('targetFasta');
+        const pillsEl = document.getElementById('fastaHeaderPillsContainer');
+        const stripBtn = document.getElementById('stripFastaHeadersBtn');
+        const undoBtn = document.getElementById('undoStripFastaHeadersBtn');
+        if (!fastaEl || !pillsEl) return;
+
+        const headers = extractHeaders(fastaEl.value);
+        if (headers.length === 0) {
+          pillsEl.innerHTML = '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Pure Sequence (No &gt; Headers)</span>';
+          if (stripBtn) {
+            stripBtn.disabled = true;
+            stripBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+        } else {
+          pillsEl.innerHTML = headers.map(h =>
+            `<span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-500/40 font-bold" title="Extracted FASTA Header">&gt;${h}</span>`
+          ).join('');
+          if (stripBtn) {
+            stripBtn.disabled = false;
+            stripBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+        }
+
+        if (undoBtn) {
+          if (backupBeforeStrip && headers.length === 0) undoBtn.classList.remove('hidden');
+          else undoBtn.classList.add('hidden');
+        }
+      }
+
+      function stripHeaders() {
+        const fastaEl = document.getElementById('targetFasta');
+        if (!fastaEl) return;
+
+        const raw = fastaEl.value;
+        const headers = extractHeaders(raw);
+        if (headers.length === 0) {
+          showToast('No > FASTA headers found to strip.');
+          return;
+        }
+
+        backupBeforeStrip = raw;
+        const pureLines = raw
+          .split(/\r?\n/)
+          .filter(l => !l.trim().startsWith('>'))
+          .map(l => l.toUpperCase().replace(/[^ACGT]/g, ''))
+          .filter(Boolean);
+
+        fastaEl.value = pureLines.join('\n');
+        if (typeof updateFastaInspector === 'function') updateFastaInspector();
+
+        if (typeof logSessionCheckpoint === 'function') {
+          logSessionCheckpoint('tune', 'fasta-header', `stripped ${headers.length} FASTA header(s)`, 'Converted Reference Genome box to pure A/T/C/G sequence lines');
+        }
+        showToast(`Stripped ${headers.length} FASTA header(s) — pure A/T/C/G lines ready!`);
+      }
+
+      function undoStrip() {
+        const fastaEl = document.getElementById('targetFasta');
+        if (!fastaEl || !backupBeforeStrip) return;
+        fastaEl.value = backupBeforeStrip;
+        backupBeforeStrip = null;
+        if (typeof updateFastaInspector === 'function') updateFastaInspector();
+        showToast('Restored original FASTA headers.');
+      }
+
+      return { refresh, stripHeaders, undoStrip };
+    })();
+
+    // ========================================================================
+    // MODULE 36: ATOMIC COMMIT & SYNC CHECKLIST DRAWER/CARD
+    // ========================================================================
+    const CommitSyncChecklistModule = (() => {
+      const CHECK_KEY = 'geneweaver_commit_sync_checklist_v1';
+      let isOpen = false;
+      const FILES = ['index.html', 'app/static/index.html', 'docs/index.html'];
+
+      const FEATURES = [
+        {
+          moduleName: 'GcContentBandModule',
+          title: 'GC-Content Band Indicator',
+          commit: 'feat(gc-band): add GC percentage zone stability indicator for 20-nt target',
+          check: () => typeof GcContentBandModule !== 'undefined'
+        },
+        {
+          moduleName: 'HitScoreBreakdownModule',
+          title: 'Hit Score Breakdown Tooltip & Row',
+          commit: 'feat(score-breakdown): show per-hit score components in alignment results table',
+          check: () => typeof HitScoreBreakdownModule !== 'undefined'
+        },
+        {
+          moduleName: 'FastaHeaderExtractorModule',
+          title: 'FASTA Header Extractor Pill',
+          commit: 'feat(fasta-header): extract and display FASTA header titles above preview',
+          check: () => typeof FastaHeaderExtractorModule !== 'undefined'
+        },
+        {
+          moduleName: 'CommitSyncChecklistModule',
+          title: 'Atomic Commit & Sync Checklist',
+          commit: 'feat(commit-sync): add modular feature commit commands and sync checklist',
+          check: () => true
+        }
+      ];
+
+      const CHECKLIST = [
+        { id: 'email', label: 'Matching Git author email confirmed', detail: 'git config user.email → mattadinu9704637774@gmail.com' },
+        { id: 'branch', label: 'Active repository branch is main', detail: 'git branch --show-current → main' },
+        { id: 'remote', label: 'Remote push status verified on origin/main', detail: 'git status -sb ; git ls-remote origin refs/heads/main' }
+      ];
+
+      function copyCli(str, msg) {
+        navigator.clipboard.writeText(str).then(() => {
+          showToast(msg || 'Copied Git command!');
+        }).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copied Git command!');
+        });
+      }
+
+      function getChecks() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function toggleCheck(id) {
+        const cur = getChecks();
+        cur[id] = !cur[id];
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(cur)); } catch (e) {}
+        render();
+      }
+
+      function render() {
+        const modEl = document.getElementById('commitSyncChecklistModules');
+        const cmdsEl = document.getElementById('commitSyncChecklistCmds');
+        const rowsEl = document.getElementById('commitSyncChecklistRows');
+        const badgeEl = document.getElementById('commitSyncChecklistBadge');
+
+        let activeCount = 0;
+        if (modEl) {
+          modEl.innerHTML = '';
+          FEATURES.forEach(f => {
+            const active = Boolean(f.check());
+            if (active) activeCount++;
+            const pill = document.createElement('span');
+            pill.className = active
+              ? 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1'
+              : 'px-2 py-0.5 rounded bg-slate-950 text-slate-500 border border-slate-800';
+            pill.innerHTML = `<i class="fa-solid ${active ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark'} text-[9px]"></i><span>${f.moduleName}</span>`;
+            modEl.appendChild(pill);
+          });
+        }
+
+        if (badgeEl) badgeEl.textContent = `${activeCount}/${FEATURES.length} Modules Synced`;
+
+        if (cmdsEl) {
+          cmdsEl.innerHTML = '';
+          const filesArg = FILES.join(' ');
+          FEATURES.forEach((f, idx) => {
+            const cmd = `git add ${filesArg} ; git commit -m "${f.commit}" ; git push origin main`;
+            const card = document.createElement('div');
+            card.className = 'p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-white">${idx + 1}. ${f.title}</span>
+                <button type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-purple-600 text-purple-300 hover:text-white border border-slate-700 text-[10px] font-bold transition shrink-0">
+                  Copy Git Cmd
+                </button>
+              </div>
+              <div class="text-[10px] font-mono text-dna-cyan">${f.commit}</div>
+              <div class="text-[10px] font-mono text-slate-400 truncate" title="${cmd}">${cmd}</div>
+            `;
+            card.querySelector('button').onclick = () => copyCli(cmd, `Copied Git command for ${f.title}`);
+            cmdsEl.appendChild(card);
+          });
+        }
+
+        if (rowsEl) {
+          const saved = getChecks();
+          rowsEl.innerHTML = '';
+          CHECKLIST.forEach(item => {
+            const done = Boolean(saved[item.id]);
+            const row = document.createElement('label');
+            row.className = 'flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 hover:border-slate-700 cursor-pointer transition';
+            row.innerHTML = `
+              <div class="flex items-start space-x-2">
+                <input type="checkbox" ${done ? 'checked' : ''} class="mt-0.5 rounded bg-slate-950 border-slate-700 text-emerald-500" />
+                <div>
+                  <div class="${done ? 'line-through text-slate-500' : 'text-slate-200 font-medium'}">${item.label}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${item.detail}</div>
+                </div>
+              </div>
+              <span class="text-[9px] px-1.5 py-0.2 rounded font-mono ${done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${done ? 'OK' : 'VERIFY'}</span>
+            `;
+            row.querySelector('input').onchange = () => toggleCheck(item.id);
+            rowsEl.appendChild(row);
+          });
+        }
+      }
+
+      function toggle() {
+        const body = document.getElementById('commitSyncChecklistBody');
+        const icon = document.getElementById('commitSyncChecklistIcon');
+        const text = document.getElementById('commitSyncChecklistToggleText');
+        if (!body) return;
+        isOpen = !isOpen;
+        if (isOpen) {
+          render();
+          body.classList.remove('hidden');
+          if (icon) icon.classList.add('rotate-180');
+          if (text) text.textContent = 'Close Checklist';
+        } else {
+          body.classList.add('hidden');
+          if (icon) icon.classList.remove('rotate-180');
+          if (text) text.textContent = 'Open Checklist';
+        }
+      }
+
+      function copyVerifyCli() {
+        copyCli('git config user.email ; git branch --show-current ; git status -sb ; git ls-remote origin refs/heads/main', 'Copied email, branch & remote sync check CLI!');
+      }
+
+      return { render, toggle, copyVerifyCli };
+    })();
+
+    // ========================================================================
+    // MODULE 37: OFF-TARGET HIT SPAN RANGE CALCULATOR
+    // ========================================================================
+    const HitSpanRangeModule = (() => {
+      function getTotalFastaLength() {
+        const raw = (document.getElementById('targetFasta')?.value || '').trim() || SAMPLE_CH19;
+        const clean = raw.split(/\r?\n/).filter(l => !l.trim().startsWith('>')).join('').replace(/[^ACGTNacgtn]/g, '');
+        return Math.max(clean.length, 1);
+      }
+
+      function update(hits) {
+        const coordsBadge = document.getElementById('hitSpanCoordsBadge');
+        const distBadge = document.getElementById('hitSpanDistributionBadge');
+        const explain = document.getElementById('hitSpanExplainText');
+        if (!coordsBadge || !distBadge || !explain) return;
+
+        const targetHits = (Array.isArray(hits) && hits.length > 0) ? hits : [];
+        if (targetHits.length === 0) {
+          coordsBadge.textContent = 'bp 0 → 0 (0 bp span)';
+          distBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700';
+          distBadge.textContent = 'No Hits';
+          explain.textContent = 'No detected alignment hits to span across the Reference Genome.';
+          return;
+        }
+
+        const totalLen = getTotalFastaLength();
+        const lociSet = new Set(targetHits.map(h => h.target_name || 'Sequence_1'));
+        const minStart = Math.min(...targetHits.map(h => h.start_pos));
+        const maxEnd = Math.max(...targetHits.map(h => h.end_pos));
+        const spanBp = Math.max(0, maxEnd - minStart);
+        const spanPct = Math.min(100, Math.round((spanBp / totalLen) * 100));
+
+        coordsBadge.textContent = `bp ${minStart.toLocaleString()} → ${maxEnd.toLocaleString()} (${spanBp.toLocaleString()} bp span)`;
+
+        if (targetHits.length === 1) {
+          distBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+          distBadge.textContent = 'Single Tight Locus (20 bp)';
+          explain.innerHTML = `<strong class="text-emerald-300">Single Isolated Site:</strong> Only 1 hit detected (<code>bp ${minStart}–${maxEnd}</code>), covering just ${spanPct}% of your ${totalLen.toLocaleString()} bp FASTA.`;
+        } else if (lociSet.size > 1) {
+          distBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40';
+          distBadge.textContent = `Multi-Region Spread (${lociSet.size} Loci)`;
+          explain.innerHTML = `<strong class="text-purple-300">Spread Across ${lociSet.size} Regions:</strong> Candidate matches span <strong>${spanBp.toLocaleString()} bp</strong> locally across ${lociSet.size} separate FASTA sequences rather than clustering in one region.`;
+        } else if (spanBp <= 120 || spanPct <= 15) {
+          distBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          distBadge.textContent = `Tightly Grouped (${spanPct}% of DNA)`;
+          explain.innerHTML = `<strong class="text-amber-300">Tightly Grouped Zone (${spanBp} bp span):</strong> All ${targetHits.length} candidate matches cluster inside one compact <code>bp ${minStart}–${maxEnd}</code> neighborhood (${spanPct}% of FASTA).`;
+        } else {
+          distBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-dna-cyan/20 text-dna-cyan border border-dna-cyan/40';
+          distBadge.textContent = `Wide Region Spread (${spanPct}% of DNA)`;
+          explain.innerHTML = `<strong class="text-dna-cyan">Wide Genomic Spread (${spanBp.toLocaleString()} bp span):</strong> Hits are dispersed broadly from <code>bp ${minStart}</code> to <code>bp ${maxEnd}</code> (${spanPct}% of your FASTA length).`;
+        }
+      }
+
+      return { update };
+    })();
+
+    // ========================================================================
+    // MODULE 38: PURINE VS. PYRIMIDINE RATIO METER (A+G VS C+T)
+    // ========================================================================
+    const PurinePyrimidineModule = (() => {
+      function update(rawSeq) {
+        const cleanSeq = (rawSeq || '').toUpperCase().replace(/[^ACGT]/g, '');
+        const purText = document.getElementById('purineCountText');
+        const pyrText = document.getElementById('pyrimidineCountText');
+        const purBar = document.getElementById('purineFillBar');
+        const pyrBar = document.getElementById('pyrimidineFillBar');
+        const badge = document.getElementById('purinePyrimidineStatusBadge');
+        const explain = document.getElementById('purinePyrimidineExplain');
+
+        if (!purText || !pyrText || !purBar || !pyrBar || !badge || !explain) return;
+
+        const len = cleanSeq.length;
+        if (len === 0) {
+          purText.textContent = '0 (0%)';
+          pyrText.textContent = '0 (0%)';
+          purBar.style.width = '50%';
+          pyrBar.style.width = '50%';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700';
+          badge.textContent = 'No Sequence';
+          explain.textContent = 'Enter a 20-letter (A, T, C, G) sequence to inspect purine vs. pyrimidine ring balance.';
+          return;
+        }
+
+        const purines = (cleanSeq.match(/[AG]/g) || []).length;
+        const pyrimidines = len - purines;
+        const purPct = Math.round((purines / len) * 100);
+        const pyrPct = 100 - purPct;
+
+        purText.textContent = `${purines}/${len} (${purPct}%)`;
+        pyrText.textContent = `${pyrimidines}/${len} (${pyrPct}%)`;
+        purBar.style.width = `${purPct}%`;
+        pyrBar.style.width = `${pyrPct}%`;
+
+        if (purPct >= 65) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          badge.textContent = `Purine-Heavy (${purPct}% A+G)`;
+          explain.innerHTML = `<strong class="text-amber-300">Purines Dominate (${purines}/${len} A+G):</strong> Double-ring A and G bases make up ${purPct}% of this key. Purine-rich RNA guides can exhibit skewed stacking interactions and subtle synthesis yield variations.`;
+        } else if (pyrPct >= 65) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/40';
+          badge.textContent = `Pyrimidine-Heavy (${pyrPct}% C+T)`;
+          explain.innerHTML = `<strong class="text-purple-300">Pyrimidines Dominate (${pyrimidines}/${len} C+T):</strong> Single-ring C and T bases make up ${pyrPct}% of this key, making the complementary target DNA strand purine-heavy.`;
+        } else {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+          badge.textContent = 'Balanced Ring Mix';
+          explain.innerHTML = `<strong class="text-emerald-300">Even Ring Distribution (${purPct}% Purines / ${pyrPct}% Pyrimidines):</strong> Balanced mix of double-ring (A, G) and single-ring (C, T) letters promotes uniform DNA:RNA helix geometry.`;
+        }
+      }
+
+      return { update };
+    })();
+
+    // ========================================================================
+    // MODULE 39: FASTA LINE-BREAK & WHITESPACE NORMALIZER
+    // ========================================================================
+    const FastaNormalizerModule = (() => {
+      function normalize() {
+        const fastaEl = document.getElementById('targetFasta');
+        const badge = document.getElementById('normalizeFastaStatusBadge');
+        if (!fastaEl) return;
+
+        const raw = fastaEl.value;
+        if (!raw.trim()) {
+          showToast('Reference Genome input is empty.');
+          return;
+        }
+
+        const lines = raw.split(/\r?\n/);
+        const records = [];
+        let curHeader = null;
+        let curSeqParts = [];
+        let strippedCharCount = 0;
+        let wrappedLinesMerged = 0;
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            if (line.length > 0) strippedCharCount += line.length;
+            continue;
+          }
+          if (trimmed.startsWith('>')) {
+            if (curSeqParts.length > 0 || curHeader !== null) {
+              records.push({ header: curHeader, seq: curSeqParts.join('') });
+              curSeqParts = [];
+            }
+            curHeader = '>' + trimmed.substring(1).trim();
+          } else {
+            const upper = line.toUpperCase();
+            const cleaned = upper.replace(/[^ACGTN]/g, '');
+            strippedCharCount += (line.length - cleaned.length);
+            if (cleaned.length > 0) {
+              if (curSeqParts.length > 0) wrappedLinesMerged++;
+              curSeqParts.push(cleaned);
+            }
+          }
+        }
+        if (curSeqParts.length > 0 || curHeader !== null) {
+          records.push({ header: curHeader, seq: curSeqParts.join('') });
+        }
+
+        const normalizedText = records
+          .filter(r => r.header || r.seq)
+          .map(r => (r.header ? `${r.header}\n${r.seq}` : r.seq))
+          .join('\n');
+
+        const totalNewlineDelta = Math.max(0, (raw.match(/\n/g) || []).length - (normalizedText.match(/\n/g) || []).length);
+        const totalCleaned = strippedCharCount + wrappedLinesMerged;
+
+        fastaEl.value = normalizedText;
+        if (typeof updateFastaInspector === 'function') updateFastaInspector();
+
+        if (badge) {
+          badge.classList.remove('hidden');
+          if (totalCleaned === 0 && totalNewlineDelta === 0) {
+            badge.className = 'px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700 font-mono text-[10px] font-bold';
+            badge.textContent = 'Already Clean (0 chars removed)';
+          } else {
+            badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono text-[10px] font-bold';
+            badge.textContent = `Cleaned ${strippedCharCount} stray chars & ${wrappedLinesMerged} wraps`;
+          }
+        }
+
+        if (typeof logSessionCheckpoint === 'function') {
+          logSessionCheckpoint('tune', 'fasta-input', `normalized FASTA (${strippedCharCount} stray chars, ${wrappedLinesMerged} wraps)`, 'Preserved headers and unwrapped clean nucleotide sequences');
+        }
+        showToast(totalCleaned === 0 ? 'FASTA is already cleanly formatted!' : `Normalized FASTA: cleaned ${strippedCharCount} stray chars and unwrapped ${wrappedLinesMerged} lines.`);
+      }
+
+      return { normalize };
+    })();
+
+    // ========================================================================
+    // MODULE 40: ATOMIC 50+ CHAR COMMIT & SYNC TRACKER PANEL
+    // ========================================================================
+    const AtomicCommitSyncTrackerModule = (() => {
+      const CHECK_KEY = 'geneweaver_atomic_commit_tracker_v1';
+      let isOpen = false;
+      const FILES = ['index.html', 'app/static/index.html', 'docs/index.html'];
+
+      const FEATURES = [
+        {
+          moduleName: 'HitSpanRangeModule',
+          title: 'Off-Target Hit Span Range Calculator',
+          commit: 'feat(alignment): calculate genomic span range across all detected alignment hits',
+          check: () => typeof HitSpanRangeModule !== 'undefined'
+        },
+        {
+          moduleName: 'PurinePyrimidineModule',
+          title: 'Purine vs. Pyrimidine Ratio Meter',
+          commit: 'feat(composition): add purine versus pyrimidine balance meter for 20-nt sequence',
+          check: () => typeof PurinePyrimidineModule !== 'undefined'
+        },
+        {
+          moduleName: 'FastaNormalizerModule',
+          title: 'FASTA Line-Break & Whitespace Normalizer',
+          commit: 'feat(fasta-input): normalize wrapped FASTA lines and strip stray whitespace safely',
+          check: () => typeof FastaNormalizerModule !== 'undefined'
+        },
+        {
+          moduleName: 'AtomicCommitSyncTrackerModule',
+          title: 'Atomic 50+ Char Commit & Sync Tracker',
+          commit: 'feat(commit-tracker): generate 50+ character feature commits and repo sync checklist',
+          check: () => true
+        }
+      ];
+
+      const VERIFY_ITEMS = [
+        { id: 'email', label: 'Matching Git author email verified', cmd: 'git config user.email → mattadinu9704637774@gmail.com' },
+        { id: 'branch', label: 'Active local branch verified as main', cmd: 'git branch --show-current → main' },
+        { id: 'pushed', label: 'Pushed remote status verified on origin/main', cmd: 'git status -sb ; git ls-remote origin refs/heads/main' }
+      ];
+
+      function copyCli(str, msg) {
+        navigator.clipboard.writeText(str).then(() => {
+          showToast(msg || 'Copied Git command!');
+        }).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copied Git command!');
+        });
+      }
+
+      function getChecks() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function toggleCheck(id) {
+        const cur = getChecks();
+        cur[id] = !cur[id];
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(cur)); } catch (e) {}
+        render();
+      }
+
+      function render() {
+        const modEl = document.getElementById('atomicCommitTrackerModules');
+        const cmdsEl = document.getElementById('atomicCommitTrackerCmds');
+        const chkEl = document.getElementById('atomicCommitTrackerChecklist');
+        const badgeEl = document.getElementById('atomicCommitTrackerBadge');
+
+        let activeCount = 0;
+        if (modEl) {
+          modEl.innerHTML = '';
+          FEATURES.forEach(f => {
+            const active = Boolean(f.check());
+            if (active) activeCount++;
+            const pill = document.createElement('span');
+            pill.className = active
+              ? 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1'
+              : 'px-2 py-0.5 rounded bg-slate-950 text-slate-500 border border-slate-800';
+            pill.innerHTML = `<i class="fa-solid ${active ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark'} text-[9px]"></i><span>${f.moduleName}</span>`;
+            modEl.appendChild(pill);
+          });
+        }
+
+        if (badgeEl) badgeEl.textContent = `${activeCount}/${FEATURES.length} Modules Active`;
+
+        if (cmdsEl) {
+          cmdsEl.innerHTML = '';
+          const filesArg = FILES.join(' ');
+          FEATURES.forEach((f, idx) => {
+            const cmd = `git add ${filesArg} ; git commit -m "${f.commit}" ; git push origin main`;
+            const len = f.commit.length;
+            const card = document.createElement('div');
+            card.className = 'p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-1.5">
+                  <span class="text-[11px] font-bold text-white">${idx + 1}. ${f.title}</span>
+                  <span class="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[9px]">${len} chars (50+)</span>
+                </div>
+                <button type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-dna-cyan hover:text-slate-950 text-dna-cyan border border-slate-700 text-[10px] font-bold transition shrink-0">
+                  Copy Git Cmd
+                </button>
+              </div>
+              <div class="text-[10px] font-mono text-purple-300">${f.commit}</div>
+              <div class="text-[10px] font-mono text-slate-400 truncate" title="${cmd}">${cmd}</div>
+            `;
+            card.querySelector('button').onclick = () => copyCli(cmd, `Copied 50+ char Git command for ${f.title}`);
+            cmdsEl.appendChild(card);
+          });
+        }
+
+        if (chkEl) {
+          const saved = getChecks();
+          chkEl.innerHTML = '';
+          VERIFY_ITEMS.forEach(item => {
+            const done = Boolean(saved[item.id]);
+            const row = document.createElement('label');
+            row.className = 'flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 hover:border-slate-700 cursor-pointer transition';
+            row.innerHTML = `
+              <div class="flex items-start space-x-2">
+                <input type="checkbox" ${done ? 'checked' : ''} class="mt-0.5 rounded bg-slate-950 border-slate-700 text-emerald-500" />
+                <div>
+                  <div class="${done ? 'line-through text-slate-500' : 'text-slate-200 font-medium'}">${item.label}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${item.cmd}</div>
+                </div>
+              </div>
+              <span class="text-[9px] px-1.5 py-0.2 rounded font-mono ${done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${done ? 'OK' : 'CHECK'}</span>
+            `;
+            row.querySelector('input').onchange = () => toggleCheck(item.id);
+            chkEl.appendChild(row);
+          });
+        }
+      }
+
+      function toggle() {
+        const body = document.getElementById('atomicCommitTrackerBody');
+        const icon = document.getElementById('atomicCommitTrackerIcon');
+        const text = document.getElementById('atomicCommitTrackerToggleText');
+        if (!body) return;
+        isOpen = !isOpen;
+        if (isOpen) {
+          render();
+          body.classList.remove('hidden');
+          if (icon) icon.classList.add('rotate-180');
+          if (text) text.textContent = 'Close Tracker';
+        } else {
+          body.classList.add('hidden');
+          if (icon) icon.classList.remove('rotate-180');
+          if (text) text.textContent = 'Open Tracker';
+        }
+      }
+
+      function copyVerifyCli() {
+        copyCli('git config user.email ; git branch --show-current ; git status -sb ; git ls-remote origin refs/heads/main', 'Copied email, branch & remote status check CLI!');
       }
 
       return { render, toggle, copyVerifyCli };
