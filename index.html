@@ -459,6 +459,30 @@
             </div>
           </div>
 
+          <!-- Feature 2 (Commit 2): Instant Reverse-Complement Preview Chip -->
+          <div id="revCompPreviewChipStrip" class="mt-2 p-2.5 rounded-xl bg-slate-950/80 border border-dna-cyan/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs transition-all">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-dna-cyan flex items-center space-x-1.5">
+                <i class="fa-solid fa-retweet text-[10px]"></i>
+                <span>Rev-Comp (5'&rarr;3' Opposite Strand):</span>
+              </span>
+              <code id="revCompChipSequence" class="px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs font-bold tracking-wider text-purple-300 select-all">
+                TTCTTCTTCTGCTCGGACTC
+              </code>
+            </div>
+
+            <button
+              type="button"
+              id="copyRevCompChipBtn"
+              onclick="RevCompChipModule.copyRevComp()"
+              class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-dna-cyan hover:text-slate-950 text-dna-cyan border border-dna-cyan/40 text-[10px] font-bold transition flex items-center space-x-1 shrink-0 self-end sm:self-auto"
+              title="Copy 5'→3' reverse-complement sequence to clipboard"
+            >
+              <i class="fa-solid fa-copy text-[9px]"></i>
+              <span>Copy Rev-Comp</span>
+            </button>
+          </div>
+
           <!-- Feature 3 (Commit 3): 3-Letter Codon Triplet Preview Strip -->
           <div id="grnaTripletPreviewStrip" class="hidden mt-2 p-2.5 rounded-xl bg-slate-950/80 border border-dna-cyan/40 space-y-1.5 text-xs transition-all">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -883,6 +907,59 @@
 
             <p id="dinucleotideSlippageExplain" class="text-[11px] text-slate-300 leading-relaxed">
               Checks for repeating 2-letter tandem motifs (like ATATAT, CGCGCG, or GAGAGA) that can cause alignment slippage.
+            </p>
+          </div>
+
+          <!-- Feature 1 (Commit 1): PAM-Seed Position 12 Boundary Check -->
+          <div id="seedPos12CheckCard" class="mt-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2.5 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-bullseye text-amber-400 text-xs"></i>
+                <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">PAM-Seed Position 12 Boundary Check</span>
+              </div>
+              <span id="seedPos12StatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                Pos 12: Distal Edge
+              </span>
+            </div>
+
+            <!-- Boundary Trio Visual (Pos 11 | Pos 12 Highlighted | Pos 13 Seed Start) -->
+            <div class="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="flex items-center space-x-2 font-mono text-xs" id="seedPos12TilesRow">
+                <!-- Populated dynamically with Pos 11, Pos 12 (highlighted), Pos 13 -->
+              </div>
+              <div id="seedPos12BondBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-300">
+                Boundary: 12 | 13 (Seed Starts)
+              </div>
+            </div>
+
+            <p id="seedPos12ExplainText" class="text-[11px] text-slate-300 leading-relaxed">
+              Inspects position 12 (the transition nucleotide right outside the strict 13–20 seed lock).
+            </p>
+          </div>
+
+          <!-- Feature 1 (Commit 1): Poly-T Termination Risk Flag -->
+          <div id="polyTTerminationCard" class="mt-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2.5 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-stop-circle text-rose-400 text-xs"></i>
+                <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Poly-T Termination Risk Flag (4+ Consecutive T)</span>
+              </div>
+              <span id="polyTTerminationBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                No Poly-T Risk
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div id="polyTTractHighlightRow" class="flex flex-wrap items-center gap-0.5 font-mono text-xs">
+                <!-- Populated dynamically with highlighted T4+ bases -->
+              </div>
+              <span id="polyTLenReadout" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-300">
+                Max T-Run: 0 bp
+              </span>
+            </div>
+
+            <p id="polyTTerminationExplainText" class="text-[11px] text-slate-300 leading-relaxed">
+              Scans the 20-letter guide for stretches of 4 or more consecutive T bases (TTTT+), which can prematurely halt RNA Pol III transcription.
             </p>
           </div>
 
@@ -2875,6 +2952,72 @@
           </p>
         </div>
 
+        <!-- Feature 3 (Commit 3): Interactive Max-Mismatch Slider Control -->
+        <div id="resultMismatchSliderBar" class="px-4 py-2.5 bg-slate-950/85 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="resultMaxMismatchSlider" class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+              <i class="fa-solid fa-sliders text-amber-400 text-[10px]"></i>
+              <span>Max Mismatch Result Filter:</span>
+            </label>
+            <div class="flex items-center space-x-2">
+              <span class="text-[10px] font-mono text-slate-500">0</span>
+              <input
+                type="range"
+                id="resultMaxMismatchSlider"
+                min="0"
+                max="5"
+                value="5"
+                oninput="ResultMismatchSliderModule.onSlide(this.value)"
+                class="w-36 accent-dna-cyan cursor-pointer"
+                title="Dynamically filter displayed alignment hits by maximum allowed mismatches (0 to 5)"
+              />
+              <span class="text-[10px] font-mono text-slate-500">5</span>
+              <span id="resultMaxMismatchValBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-dna-cyan/15 text-dna-cyan border border-dna-cyan/40">
+                &le; 5 MM
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <span id="resultMismatchSliderCountBadge" class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold bg-slate-900 text-emerald-300 border border-slate-700">
+              0 / 0 candidates pass
+            </span>
+          </div>
+        </div>
+
+        <!-- Feature 3 (Commit 3): PAM-Free Candidate & Canonical NGG Preview Toggle -->
+        <div id="pamFreePreviewToggleBar" class="px-4 py-2 bg-slate-950/75 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center space-x-1.5">
+              <i class="fa-solid fa-eye text-purple-400 text-[10px]"></i>
+              <span>PAM-Free / Non-Canonical Preview:</span>
+            </span>
+            <button
+              type="button"
+              id="canonicalNggToggleBtn"
+              role="switch"
+              aria-checked="false"
+              onclick="CanonicalPamToggleModule.toggle()"
+              class="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-[11px] font-bold transition border bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700"
+              title="Toggle visibility of lower-confidence non-NGG and PAM-free candidates in the table"
+            >
+              <span id="canonicalNggSwitchTrack" class="w-7 h-3.5 rounded-full bg-slate-700 relative inline-flex items-center transition-colors">
+                <span id="canonicalNggSwitchKnob" class="w-2.5 h-2.5 rounded-full bg-slate-300 transform translate-x-0.5 transition-transform"></span>
+              </span>
+              <span id="canonicalNggToggleLabel">Canonical NGG Only: OFF (Showing All PAMs)</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+            <span id="pamToggleCanonicalCount" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+              0 Canonical NGG
+            </span>
+            <span id="pamToggleNonCanonicalCount" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
+              0 Lower-Confidence / PAM-Free
+            </span>
+          </div>
+        </div>
+
         <!-- Feature 3 (Commit 3): Hit Filter Preset Bar -->
         <div id="hitFilterPresetBar" class="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex flex-wrap items-center gap-2">
@@ -4549,6 +4692,149 @@
         </div>
       </div>
     </div>
+
+    <!-- Feature 4 (Commit 4): Collapsible Atomic 50+ Char Commit & Sync Queue Drawer -->
+    <div id="commitQueueDrawerCard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div class="p-4 rounded-2xl bg-slate-900/90 border border-purple-500/30 shadow-xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+                <span>Commit Queue (50+ Char Atomic Sync)</span>
+                <span id="commitQueueDrawerBadge" class="px-2 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">4/4 Modules Active</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Tracks active feature modules, 50+ char commit commands, author email, and remote branch push.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="commitQueueDrawerToggleBtn"
+            onclick="CommitQueueDrawerModule.toggle()"
+            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30 text-[11px] font-semibold transition flex items-center space-x-1.5 self-start sm:self-auto"
+          >
+            <i id="commitQueueDrawerIcon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+            <span id="commitQueueDrawerToggleText">Open Commit Queue</span>
+          </button>
+        </div>
+
+        <div id="commitQueueDrawerBody" class="hidden pt-2 border-t border-slate-800 space-y-3">
+          <div id="commitQueueDrawerModules" class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div id="commitQueueDrawerCmds" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-user-shield"></i>
+                  <span>Git Author Email &amp; Remote Branch Push</span>
+                </span>
+                <button
+                  type="button"
+                  onclick="CommitQueueDrawerModule.copyVerifyCli()"
+                  class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 text-[10px] font-mono transition"
+                >
+                  Copy Check CLI
+                </button>
+              </div>
+              <div id="commitQueueDrawerChecklist" class="space-y-1.5 text-[11px]">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature 4 (Commit 4): Collapsible 50+ Char Commit & Sync Guard Panel -->
+    <div id="commitGuardPanelCard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+      <div class="p-4 rounded-2xl bg-slate-900/90 border border-emerald-500/30 shadow-xl space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white uppercase tracking-wider flex items-center space-x-2">
+                <span>Commit Guard (50+ Char Enforcer &amp; Sync Check)</span>
+                <span id="commitGuardBadge" class="px-2 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">4/4 Modules Active</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">Enforces 50+ char commit length, tracks active modules, and verifies author email &amp; remote push.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="commitGuardToggleBtn"
+            onclick="CommitGuardPanelModule.toggle()"
+            class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition flex items-center space-x-1.5 self-start sm:self-auto"
+          >
+            <i id="commitGuardToggleIcon" class="fa-solid fa-chevron-down text-[9px] transition-transform"></i>
+            <span id="commitGuardToggleText">Open Commit Guard</span>
+          </button>
+        </div>
+
+        <div id="commitGuardBody" class="hidden pt-2 border-t border-slate-800 space-y-3">
+          <div id="commitGuardModules" class="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Live 50+ Char Commit Length Enforcer Input -->
+          <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <label for="commitGuardMsgInput" class="text-[10px] font-bold uppercase tracking-wider text-dna-cyan flex items-center space-x-1.5">
+                <i class="fa-solid fa-ruler-horizontal"></i>
+                <span>Live Commit Length Guard (&ge; 50 chars)</span>
+              </label>
+              <span id="commitGuardLiveLenBadge" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                78 / 50 chars (PASS)
+              </span>
+            </div>
+            <input
+              type="text"
+              id="commitGuardMsgInput"
+              value="feat(commit-guard): enforce fifty-plus character commits and remote sync check"
+              oninput="CommitGuardPanelModule.checkLiveLength(this.value)"
+              placeholder="Type a commit message to verify 50+ character requirement..."
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-[11px] font-mono text-emerald-300 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div id="commitGuardCmds" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-user-check"></i>
+                  <span>Author Email &amp; Remote Branch Push</span>
+                </span>
+                <button
+                  type="button"
+                  onclick="CommitGuardPanelModule.copyVerifyCli()"
+                  class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-slate-700 text-[10px] font-mono transition"
+                >
+                  Copy Check CLI
+                </button>
+              </div>
+              <div id="commitGuardChecklist" class="space-y-1.5 text-[11px]">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </footer>
 
   <!-- Application Logic -->
@@ -4666,6 +4952,9 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       if (typeof PurinePyrimidineModule !== 'undefined') PurinePyrimidineModule.update(initGrna);
       if (typeof DinucleotideRepeatSlippageModule !== 'undefined') DinucleotideRepeatSlippageModule.scan(initGrna);
       if (typeof ActiveSlotMeterModule !== 'undefined') ActiveSlotMeterModule.render(initGrna);
+      if (typeof SeedPos12CheckModule !== 'undefined') SeedPos12CheckModule.evaluate(initGrna);
+      if (typeof PolyTTerminationModule !== 'undefined') PolyTTerminationModule.inspect(initGrna);
+      if (typeof RevCompChipModule !== 'undefined') RevCompChipModule.update(initGrna);
       if (typeof MultiFastaSwitcherModule !== 'undefined') MultiFastaSwitcherModule.refreshTabs();
       if (typeof FastaHeaderExtractorModule !== 'undefined') FastaHeaderExtractorModule.refresh();
       if (typeof FastaAmbiguitySanitizerModule !== 'undefined') FastaAmbiguitySanitizerModule.scan();
@@ -4679,6 +4968,8 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       if (typeof CommitSyncVerifierModule !== 'undefined') CommitSyncVerifierModule.render();
       if (typeof RepoCommitHelperModule !== 'undefined') RepoCommitHelperModule.render();
       if (typeof CommitSyncDrawerModule !== 'undefined') CommitSyncDrawerModule.render();
+      if (typeof CommitQueueDrawerModule !== 'undefined') CommitQueueDrawerModule.render();
+      if (typeof CommitGuardPanelModule !== 'undefined') CommitGuardPanelModule.render();
       renderWhatIfStrip();
       updateExpectedOutcomePreview(el.value, document.getElementById('pamSelect').value);
       initRecentRuns();
@@ -5605,6 +5896,8 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Aligning...</span>';
       if (typeof HitPresetFilterModule !== 'undefined') HitPresetFilterModule.resetState();
+      if (typeof ResultMismatchSliderModule !== 'undefined') ResultMismatchSliderModule.reset();
+      if (typeof CanonicalPamToggleModule !== 'undefined') CanonicalPamToggleModule.updateCounts([]);
       updateJobStatusUI("RUNNING", 20, "Extracting candidate protospacer locks...");
 
       if (isBackendConnected && !PamScanModule.isPamFreeMode()) {
@@ -6083,8 +6376,37 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       }
       window._lastVisibleHitEntries = displayEntries;
 
+      if (typeof ResultMismatchSliderModule !== 'undefined') {
+        const cap = ResultMismatchSliderModule.getCap();
+        const beforeCount = displayEntries.length;
+        displayEntries = displayEntries.filter(e => e.hit.mismatches <= cap);
+        window._lastVisibleHitEntries = displayEntries;
+        ResultMismatchSliderModule.updateBadge(displayEntries.length, beforeCount);
+      }
+
+      if (typeof CanonicalPamToggleModule !== 'undefined') {
+        CanonicalPamToggleModule.updateCounts(cachedHits);
+        if (CanonicalPamToggleModule.isCanonicalOnly()) {
+          displayEntries = displayEntries.filter(e => CanonicalPamToggleModule.isCanonicalHit(e.hit));
+          window._lastVisibleHitEntries = displayEntries;
+          const tableCountBadge = document.getElementById('tableCountBadge');
+          if (tableCountBadge) {
+            tableCountBadge.textContent = `${displayEntries.length} hits (NGG only)`;
+          }
+        }
+      }
+
       if (typeof IdenticalCoordGroupModule !== 'undefined') {
         IdenticalCoordGroupModule.updateMeta(displayEntries.length, cachedHits.length);
+      }
+
+      if (displayEntries.length === 0) {
+        const colSpan = document.querySelectorAll('#hitsTableHead th').length || 12;
+        const pamOnlyNote = (typeof CanonicalPamToggleModule !== 'undefined' && CanonicalPamToggleModule.isCanonicalOnly())
+          ? ' or Canonical NGG Only filter'
+          : '';
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="px-4 py-8 text-center text-slate-400 font-sans">No candidate hits pass the current filter tolerance (&le; ${typeof ResultMismatchSliderModule !== 'undefined' ? ResultMismatchSliderModule.getCap() : 5} mismatches${pamOnlyNote}). Adjust the filters above to reveal more hits.</td></tr>`;
+        return;
       }
 
       if (typeof DuplicateHitGroupingModule !== 'undefined') {
@@ -6305,8 +6627,17 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
         tr.innerHTML = `
           <td class="px-4 py-3 font-sans text-slate-200 font-medium truncate max-w-[160px]">${hit.target_name}</td>
           <td class="px-4 py-3 text-slate-400 font-mono text-[11px]">
-            <div class="flex items-center space-x-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span>${hit.start_pos} - ${hit.end_pos}</span>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); OffTargetCoordCopyModule.copyByIndex(${idx}, this);"
+                class="coord-copy-chip-btn inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-900 hover:bg-dna-cyan hover:text-slate-950 text-dna-cyan border border-dna-cyan/30 text-[9px] font-bold transition"
+                title="Copy start, end, and strand coordinates for notes or spreadsheet logging"
+              >
+                <i class="fa-solid fa-copy text-[8px]"></i>
+                <span>Copy</span>
+              </button>
               ${groupCount > 1 ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-purple-500/25 text-purple-200 border border-purple-500/50" title="Collapsed ${groupCount} identical or overlapping hits spanning ${groupRange}">&times;${groupCount} Grouped</span>` : ''}
               ${sameCoordCount > 1 ? `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-dna-cyan/20 text-dna-cyan border border-dna-cyan/50" title="Grouped ${sameCoordCount} hits at identical coordinates (${sameCoordStrands} strands)">&times;${sameCoordCount} Same Pos</span>` : ''}
             </div>
@@ -6768,6 +7099,15 @@ GAATCCGAGCAGAAGAAGTAGGGCGGGGCCCGGGCGCCCCTCCTCCTGGCCCTGCCGGCC`;
       }
       if (typeof ActiveSlotMeterModule !== 'undefined') {
         ActiveSlotMeterModule.render(cleanSeq);
+      }
+      if (typeof SeedPos12CheckModule !== 'undefined') {
+        SeedPos12CheckModule.evaluate(cleanSeq);
+      }
+      if (typeof PolyTTerminationModule !== 'undefined') {
+        PolyTTerminationModule.inspect(cleanSeq);
+      }
+      if (typeof RevCompChipModule !== 'undefined') {
+        RevCompChipModule.update(cleanSeq);
       }
       const len = cleanSeq.length;
       const gcCount = (cleanSeq.match(/[GC]/g) || []).length;
@@ -15932,6 +16272,736 @@ git commit -m "${entry.commitMsg}"\ngit push origin main`;
       }
 
       return { render, toggle, copyVerifyCli };
+    })();
+
+    // ========================================================================
+    // MODULE 53: PAM-SEED POSITION 12 BOUNDARY CHECK
+    // ========================================================================
+    const SeedPos12CheckModule = (() => {
+      function evaluate(rawSeq) {
+        const clean = (rawSeq || '').toUpperCase().replace(/[^ACGT]/g, '');
+        const tilesRow = document.getElementById('seedPos12TilesRow');
+        const badge = document.getElementById('seedPos12StatusBadge');
+        const bondBadge = document.getElementById('seedPos12BondBadge');
+        const explain = document.getElementById('seedPos12ExplainText');
+        if (!tilesRow || !badge || !explain) return;
+
+        if (clean.length < 13) {
+          tilesRow.innerHTML = '<span class="text-[11px] text-slate-500 font-sans italic">Enter at least 13 bases to highlight the Pos 12 | 13 seed transition...</span>';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700';
+          badge.textContent = `${clean.length}/12+ nt`;
+          if (bondBadge) bondBadge.textContent = 'Waiting for Pos 12';
+          explain.textContent = 'Type or paste a 20-letter (A, T, C, G) protospacer to inspect base stability at position 12.';
+          return;
+        }
+
+        const b11 = clean[10] || '-';
+        const b12 = clean[11] || '-';
+        const b13 = clean[12] || '-';
+        const isGC12 = (b12 === 'G' || b12 === 'C');
+
+        tilesRow.innerHTML = `
+          <div class="flex flex-col items-center px-2 py-1 rounded bg-slate-950 border border-slate-800 opacity-75" title="Position 11 (Distal Tail)">
+            <span class="text-[8px] text-slate-500">Pos 11</span>
+            <span class="font-bold text-slate-300">${b11}</span>
+          </div>
+          <div class="flex flex-col items-center px-2.5 py-1 rounded-lg ${isGC12 ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-amber-500/20 border-amber-400 text-amber-200'} border-2 shadow-sm" title="Highlighted Position 12 (Distal-to-Seed Transition Gate)">
+            <span class="text-[8px] font-bold uppercase">Pos 12 ★</span>
+            <span class="text-sm font-black">${b12}</span>
+          </div>
+          <span class="text-amber-400 font-black text-xs px-0.5" title="Boundary separating Distal (1–12) from strict Seed (13–20)">|</span>
+          <div class="flex flex-col items-center px-2 py-1 rounded bg-amber-500/10 border border-amber-500/30" title="Position 13 (First Base of Strict Seed Anchor)">
+            <span class="text-[8px] text-amber-400">Pos 13 (Seed)</span>
+            <span class="font-bold text-amber-300">${b13}</span>
+          </div>
+        `;
+
+        if (bondBadge) {
+          bondBadge.className = isGC12
+            ? 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold'
+            : 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold';
+          bondBadge.textContent = isGC12 ? `Pos 12 = ${b12} (3 H-Bonds)` : `Pos 12 = ${b12} (2 H-Bonds)`;
+        }
+
+        if (isGC12) {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          badge.textContent = `Pos 12 = ${b12} (Firm Transition)`;
+          explain.innerHTML = `<strong class="text-emerald-300">Firm Transition Base (Pos 12 = ${b12}):</strong> Position 12 sits right outside the strict 13–20 seed lock. A strong G/C nucleotide here bridges firmly into the seed region, though Cas9 can still tolerate a soft mismatch at pos 12 better than at pos 13–20.`;
+        } else {
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          badge.textContent = `Pos 12 = ${b12} (Soft-Tolerant Edge)`;
+          explain.innerHTML = `<strong class="text-amber-300">Soft-Tolerant Boundary (Pos 12 = ${b12}):</strong> Because position 12 lies on the outer side of the 13–20 seed boundary with a weaker A/T base, a mild mismatch here is often tolerated by Cas9 rather than fully blocking cleavage.`;
+        }
+      }
+
+      return { evaluate };
+    })();
+
+    // ========================================================================
+    // MODULE 54: INSTANT REVERSE-COMPLEMENT PREVIEW CHIP
+    // ========================================================================
+    const RevCompChipModule = (() => {
+      let currentRc = '';
+
+      function update(rawSeq) {
+        const clean = (rawSeq !== undefined ? rawSeq : (document.getElementById('grnaInput')?.value || ''))
+          .toUpperCase()
+          .replace(/[^ACGT]/g, '');
+        const seqEl = document.getElementById('revCompChipSequence');
+        const copyBtn = document.getElementById('copyRevCompChipBtn');
+        if (!seqEl) return;
+
+        if (!clean) {
+          currentRc = '';
+          seqEl.textContent = '(Empty input)';
+          seqEl.className = 'px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-xs text-slate-500';
+          if (copyBtn) {
+            copyBtn.disabled = true;
+            copyBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          }
+          return;
+        }
+
+        currentRc = reverseComplement(clean);
+        seqEl.textContent = currentRc;
+        seqEl.className = clean.length === 20
+          ? 'px-2.5 py-0.5 rounded-lg bg-slate-900 border border-purple-500/40 font-mono text-xs font-bold tracking-wider text-purple-300 select-all'
+          : 'px-2.5 py-0.5 rounded-lg bg-slate-900 border border-amber-500/40 font-mono text-xs font-bold tracking-wider text-amber-300 select-all';
+
+        if (copyBtn) {
+          copyBtn.disabled = false;
+          copyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      }
+
+      function copyRevComp() {
+        if (!currentRc) return;
+        navigator.clipboard.writeText(currentRc).then(() => {
+          showToast(`Copied reverse-complement: ${currentRc}`);
+        }).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = currentRc;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(`Copied reverse-complement: ${currentRc}`);
+        });
+      }
+
+      return { update, copyRevComp };
+    })();
+
+    // ========================================================================
+    // MODULE 55: INTERACTIVE MAX-MISMATCH THRESHOLD SLIDER FOR RESULT FILTERING
+    // ========================================================================
+    const ResultMismatchSliderModule = (() => {
+      let maxCap = 5;
+
+      function getCap() {
+        return maxCap;
+      }
+
+      function updateBadge(passingCount, totalBeforeCap) {
+        const valBadge = document.getElementById('resultMaxMismatchValBadge');
+        const countBadge = document.getElementById('resultMismatchSliderCountBadge');
+        const tableCountBadge = document.getElementById('tableCountBadge');
+
+        if (valBadge) {
+          valBadge.innerHTML = `&le; ${maxCap} MM`;
+          valBadge.className = maxCap === 0
+            ? 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : (maxCap <= 2
+              ? 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+              : 'px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-dna-cyan/15 text-dna-cyan border border-dna-cyan/40');
+        }
+        if (countBadge) {
+          countBadge.textContent = `${passingCount} / ${totalBeforeCap} candidates pass (≤ ${maxCap} MM)`;
+        }
+        if (tableCountBadge && maxCap < 5) {
+          tableCountBadge.textContent = `${passingCount} of ${totalBeforeCap} hits (≤${maxCap} MM)`;
+        }
+      }
+
+      function onSlide(rawVal) {
+        maxCap = Math.max(0, Math.min(5, parseInt(rawVal, 10) || 0));
+        if (cachedHits && cachedHits.length > 0) {
+          renderTableRows();
+          if (maxCap === 5 && !(typeof DuplicateHitGroupingModule !== 'undefined' && DuplicateHitGroupingModule.isEnabled()) && !(typeof IdenticalCoordGroupModule !== 'undefined' && IdenticalCoordGroupModule.isEnabled())) {
+            const tableCountBadge = document.getElementById('tableCountBadge');
+            if (tableCountBadge) tableCountBadge.textContent = `${cachedHits.length} hits`;
+          }
+        } else {
+          updateBadge(0, 0);
+        }
+      }
+
+      function reset() {
+        maxCap = 5;
+        const slider = document.getElementById('resultMaxMismatchSlider');
+        if (slider) slider.value = '5';
+        updateBadge(0, 0);
+      }
+
+      return { getCap, updateBadge, onSlide, reset };
+    })();
+
+    // ========================================================================
+    // MODULE 56: ATOMIC 50+ CHAR COMMIT QUEUE DRAWER
+    // ========================================================================
+    const CommitQueueDrawerModule = (() => {
+      const CHECK_KEY = 'geneweaver_commit_queue_drawer_v1';
+      let isOpen = false;
+      const FILES = ['index.html', 'app/static/index.html', 'docs/index.html'];
+
+      const QUEUE = [
+        {
+          moduleName: 'SeedPos12CheckModule',
+          title: 'PAM-Seed Position 12 Check',
+          commit: 'feat(seed-check): inspect base stability at position twelve of guide sequence',
+          check: () => typeof SeedPos12CheckModule !== 'undefined'
+        },
+        {
+          moduleName: 'RevCompChipModule',
+          title: 'Reverse-Complement Preview Chip',
+          commit: 'feat(revcomp-chip): display instant reverse-complement readout for target sequence',
+          check: () => typeof RevCompChipModule !== 'undefined'
+        },
+        {
+          moduleName: 'ResultMismatchSliderModule',
+          title: 'Max-Mismatch Slider Control',
+          commit: 'feat(mismatch-cap): add interactive mismatch threshold slider for result filtering',
+          check: () => typeof ResultMismatchSliderModule !== 'undefined'
+        },
+        {
+          moduleName: 'CommitQueueDrawerModule',
+          title: 'Atomic 50+ Char Commit Queue',
+          commit: 'feat(commit-queue): add atomic fifty-plus character commit runner and push check',
+          check: () => true
+        }
+      ];
+
+      const CHECKS = [
+        { id: 'email', label: 'Matching Git author email verified', detail: 'git config user.email → mattadinu9704637774@gmail.com' },
+        { id: 'push', label: 'Remote branch push verified on origin/main', detail: 'git branch --show-current ; git ls-remote origin refs/heads/main' }
+      ];
+
+      function copyCli(str, msg) {
+        navigator.clipboard.writeText(str).then(() => {
+          showToast(msg || 'Copied Git command!');
+        }).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copied Git command!');
+        });
+      }
+
+      function getChecks() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function toggleCheck(id) {
+        const cur = getChecks();
+        cur[id] = !cur[id];
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(cur)); } catch (e) {}
+        render();
+      }
+
+      function render() {
+        const modEl = document.getElementById('commitQueueDrawerModules');
+        const cmdsEl = document.getElementById('commitQueueDrawerCmds');
+        const chkEl = document.getElementById('commitQueueDrawerChecklist');
+        const badgeEl = document.getElementById('commitQueueDrawerBadge');
+
+        let activeCount = 0;
+        if (modEl) {
+          modEl.innerHTML = '';
+          QUEUE.forEach(item => {
+            const active = Boolean(item.check());
+            if (active) activeCount++;
+            const pill = document.createElement('span');
+            pill.className = active
+              ? 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1'
+              : 'px-2 py-0.5 rounded bg-slate-950 text-slate-500 border border-slate-800';
+            pill.innerHTML = `<i class="fa-solid ${active ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark'} text-[9px]"></i><span>${item.moduleName}</span>`;
+            modEl.appendChild(pill);
+          });
+        }
+
+        if (badgeEl) badgeEl.textContent = `${activeCount}/${QUEUE.length} Modules Active`;
+
+        if (cmdsEl) {
+          cmdsEl.innerHTML = '';
+          const filesArg = FILES.join(' ');
+          QUEUE.forEach((item, idx) => {
+            const cmd = `git add ${filesArg} ; git commit -m "${item.commit}" ; git push origin main`;
+            const len = item.commit.length;
+            const pass = len >= 50;
+            const card = document.createElement('div');
+            card.className = 'p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-1.5">
+                  <span class="text-[11px] font-bold text-white">${idx + 1}. ${item.title}</span>
+                  <span class="px-1.5 py-0.2 rounded font-mono text-[9px] font-bold border ${pass ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}">${len} chars (${pass ? '50+ OK' : '<50'})</span>
+                </div>
+                <button type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-purple-600 text-purple-300 hover:text-white border border-slate-700 text-[10px] font-bold transition shrink-0">
+                  Copy Git Cmd
+                </button>
+              </div>
+              <div class="text-[10px] font-mono text-dna-cyan">${item.commit}</div>
+              <div class="text-[10px] font-mono text-slate-400 truncate" title="${cmd}">${cmd}</div>
+            `;
+            card.querySelector('button').onclick = () => copyCli(cmd, `Copied ${len}-char Git command for ${item.title}`);
+            cmdsEl.appendChild(card);
+          });
+        }
+
+        if (chkEl) {
+          const saved = getChecks();
+          chkEl.innerHTML = '';
+          CHECKS.forEach(item => {
+            const done = Boolean(saved[item.id]);
+            const row = document.createElement('label');
+            row.className = 'flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 hover:border-slate-700 cursor-pointer transition';
+            row.innerHTML = `
+              <div class="flex items-start space-x-2">
+                <input type="checkbox" ${done ? 'checked' : ''} class="mt-0.5 rounded bg-slate-950 border-slate-700 text-emerald-500" />
+                <div>
+                  <div class="${done ? 'line-through text-slate-500' : 'text-slate-200 font-medium'}">${item.label}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${item.detail}</div>
+                </div>
+              </div>
+              <span class="text-[9px] px-1.5 py-0.2 rounded font-mono ${done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${done ? 'VERIFIED' : 'CHECK'}</span>
+            `;
+            row.querySelector('input').onchange = () => toggleCheck(item.id);
+            chkEl.appendChild(row);
+          });
+        }
+      }
+
+      function toggle() {
+        const body = document.getElementById('commitQueueDrawerBody');
+        const icon = document.getElementById('commitQueueDrawerIcon');
+        const text = document.getElementById('commitQueueDrawerToggleText');
+        if (!body) return;
+        isOpen = !isOpen;
+        if (isOpen) {
+          render();
+          body.classList.remove('hidden');
+          if (icon) icon.classList.add('rotate-180');
+          if (text) text.textContent = 'Close Commit Queue';
+        } else {
+          body.classList.add('hidden');
+          if (icon) icon.classList.remove('rotate-180');
+          if (text) text.textContent = 'Open Commit Queue';
+        }
+      }
+
+      function copyVerifyCli() {
+        copyCli('git config user.email ; git branch --show-current ; git status -sb ; git ls-remote origin refs/heads/main', 'Copied author email & remote branch push verification CLI!');
+      }
+
+      return { render, toggle, copyVerifyCli };
+    })();
+
+    // ========================================================================
+    // MODULE 57: POLY-T TERMINATION RISK FLAG (4+ CONSECUTIVE THYMINES)
+    // ========================================================================
+    const PolyTTerminationModule = (() => {
+      function inspect(rawSeq) {
+        const clean = (rawSeq || '').toUpperCase().replace(/[^ACGT]/g, '');
+        const card = document.getElementById('polyTTerminationCard');
+        const badge = document.getElementById('polyTTerminationBadge');
+        const rowEl = document.getElementById('polyTTractHighlightRow');
+        const readout = document.getElementById('polyTLenReadout');
+        const explain = document.getElementById('polyTTerminationExplainText');
+        if (!card || !badge || !rowEl || !explain) return;
+
+        if (!clean.length) {
+          rowEl.innerHTML = '<span class="text-[11px] text-slate-500 font-sans italic">Enter 20 DNA letters (A, T, C, G) to scan for TTTT+ termination runs...</span>';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700';
+          badge.textContent = 'Waiting for Sequence';
+          if (readout) readout.textContent = 'Max T-Run: 0 bp';
+          explain.textContent = 'Consecutive runs of 4 or more T bases act as transcriptional stop signals in common guide expression systems.';
+          return;
+        }
+
+        const tMatches = [...clean.matchAll(/T+/g)];
+        let maxTRun = 0;
+        const flaggedRuns = [];
+        const polyIndices = new Set();
+
+        tMatches.forEach(m => {
+          const runLen = m[0].length;
+          if (runLen > maxTRun) maxTRun = runLen;
+          if (runLen >= 4) {
+            const start = m.index;
+            const end = start + runLen - 1;
+            flaggedRuns.push({ start: start + 1, end: end + 1, len: runLen, seq: m[0] });
+            for (let k = start; k <= end; k++) polyIndices.add(k);
+          }
+        });
+
+        rowEl.innerHTML = clean.split('').map((ch, idx) => {
+          if (polyIndices.has(idx)) {
+            return `<span class="px-1 py-0.5 rounded bg-rose-500/30 text-rose-200 border border-rose-500/60 font-black" title="Pos ${idx + 1}: Part of 4+ consecutive T termination motif">${ch}</span>`;
+          }
+          if (ch === 'T') {
+            return `<span class="px-1 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 font-bold" title="Pos ${idx + 1}: Isolated T">${ch}</span>`;
+          }
+          return `<span class="px-1 py-0.5 rounded bg-slate-950 text-slate-400 border border-slate-800" title="Pos ${idx + 1}: ${ch}">${ch}</span>`;
+        }).join('');
+
+        if (readout) {
+          readout.className = flaggedRuns.length > 0
+            ? 'text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold'
+            : (maxTRun === 3
+              ? 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold'
+              : 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-emerald-300');
+          readout.textContent = `Max T-Run: ${maxTRun} bp`;
+        }
+
+        if (flaggedRuns.length > 0) {
+          card.className = 'mt-3 p-3.5 rounded-xl border border-rose-500/50 bg-rose-950/20 space-y-2.5 transition-all';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/25 text-rose-300 border border-rose-500/50 animate-pulse';
+          badge.textContent = `Termination Risk (${flaggedRuns.length} Run${flaggedRuns.length > 1 ? 's' : ''} ≥ 4T)`;
+          const locText = flaggedRuns.map(r => `pos ${r.start}–${r.end} (${r.len}×T)`).join(', ');
+          explain.innerHTML = `<strong class="text-rose-300">Poly-T Termination Warning (${locText}):</strong> Stretches of 4 or more consecutive thymine (T) bases mimic natural RNA Polymerase III termination signals (U6/H1 promoters), causing transcription machinery to stall or drop off early before producing full-length guide RNA.`;
+        } else if (maxTRun === 3) {
+          card.className = 'mt-3 p-3.5 rounded-xl border border-amber-500/35 bg-slate-950/70 space-y-2.5 transition-all';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          badge.textContent = 'Borderline (TTT Run)';
+          explain.innerHTML = `<strong class="text-amber-300">Safe from Hard Stop, Borderline 3×T:</strong> Your longest thymine stretch is 3 consecutive Ts, staying just below the 4+ T RNA Pol III termination trigger so plasmid-driven guide expression remains intact.`;
+        } else {
+          card.className = 'mt-3 p-3.5 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2.5 transition-all';
+          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          badge.textContent = 'No Poly-T Risk';
+          explain.innerHTML = `<strong class="text-emerald-300">Clean Expression Profile:</strong> No stretches of 4 or more consecutive T letters were found (longest T-run: ${maxTRun}), so U6/H1 promoter-driven transcription will not prematurely terminate.`;
+        }
+      }
+
+      return { inspect };
+    })();
+
+    // ========================================================================
+    // MODULE 58: OFF-TARGET COORDINATE COPY CHIP PER RESULT ROW
+    // ========================================================================
+    const OffTargetCoordCopyModule = (() => {
+      function formatLocus(hit) {
+        if (!hit) return '';
+        const target = (hit.target_name || 'Sequence_1').trim();
+        const strandLabel = hit.strand === '-' ? '- Reverse' : '+ Forward';
+        return `${target}:${hit.start_pos}-${hit.end_pos} (${strandLabel})`;
+      }
+
+      function copyByIndex(hitIndex, btnEl) {
+        const hit = cachedHits[hitIndex];
+        if (!hit) return;
+        const formatted = formatLocus(hit);
+
+        const onCopied = () => {
+          showToast(`Copied locus: ${formatted}`);
+          if (btnEl) {
+            const origHtml = btnEl.dataset.origHtml || btnEl.innerHTML;
+            btnEl.dataset.origHtml = origHtml;
+            btnEl.innerHTML = '<i class="fa-solid fa-check text-[8px]"></i><span>Copied</span>';
+            btnEl.className = 'coord-copy-chip-btn inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-500/50 text-[9px] font-bold transition';
+            setTimeout(() => {
+              if (btnEl) {
+                btnEl.innerHTML = '<i class="fa-solid fa-copy text-[8px]"></i><span>Copy</span>';
+                btnEl.className = 'coord-copy-chip-btn inline-flex items-center space-x-1 px-1.5 py-0.5 rounded bg-slate-900 hover:bg-dna-cyan hover:text-slate-950 text-dna-cyan border border-dna-cyan/30 text-[9px] font-bold transition';
+              }
+            }, 1400);
+          }
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(formatted).then(onCopied).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = formatted;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            onCopied();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = formatted;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          onCopied();
+        }
+      }
+
+      return { formatLocus, copyByIndex };
+    })();
+
+    // ========================================================================
+    // MODULE 59: PAM-FREE CANDIDATE & CANONICAL NGG PREVIEW TOGGLE
+    // ========================================================================
+    const CanonicalPamToggleModule = (() => {
+      let canonicalOnly = false;
+
+      function isCanonicalOnly() {
+        return canonicalOnly;
+      }
+
+      function isCanonicalHit(hit) {
+        if (!hit || hit.pam_locked === false) return false;
+        const pam = String(hit.pam_sequence || '').trim().toUpperCase();
+        return /^[ACGT]GG$/.test(pam);
+      }
+
+      function syncUI(canonicalCount, nonCanonicalCount) {
+        const btn = document.getElementById('canonicalNggToggleBtn');
+        const track = document.getElementById('canonicalNggSwitchTrack');
+        const knob = document.getElementById('canonicalNggSwitchKnob');
+        const label = document.getElementById('canonicalNggToggleLabel');
+
+        if (btn) btn.setAttribute('aria-checked', canonicalOnly ? 'true' : 'false');
+
+        if (canonicalOnly) {
+          if (btn) btn.className = 'inline-flex items-center space-x-2 px-3 py-1 rounded-full text-[11px] font-bold transition border bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-sm shadow-emerald-500/10';
+          if (track) track.className = 'w-7 h-3.5 rounded-full bg-emerald-500 relative inline-flex items-center transition-colors';
+          if (knob) knob.className = 'w-2.5 h-2.5 rounded-full bg-white transform translate-x-4 transition-transform';
+          if (label) {
+            label.textContent = nonCanonicalCount !== undefined
+              ? `Canonical NGG Only: ON (Hiding ${nonCanonicalCount} Lower-Confidence)`
+              : 'Canonical NGG Only: ON';
+          }
+        } else {
+          if (btn) btn.className = 'inline-flex items-center space-x-2 px-3 py-1 rounded-full text-[11px] font-bold transition border bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700';
+          if (track) track.className = 'w-7 h-3.5 rounded-full bg-slate-700 relative inline-flex items-center transition-colors';
+          if (knob) knob.className = 'w-2.5 h-2.5 rounded-full bg-slate-300 transform translate-x-0.5 transition-transform';
+          if (label) label.textContent = 'Canonical NGG Only: OFF (Revealing Non-Canonical PAMs)';
+        }
+      }
+
+      function updateCounts(hits) {
+        const list = Array.isArray(hits) ? hits : [];
+        let canon = 0;
+        let nonCanon = 0;
+        list.forEach(h => {
+          if (isCanonicalHit(h)) canon++;
+          else nonCanon++;
+        });
+        const canonEl = document.getElementById('pamToggleCanonicalCount');
+        const nonEl = document.getElementById('pamToggleNonCanonicalCount');
+        if (canonEl) canonEl.textContent = `${canon} Canonical NGG`;
+        if (nonEl) nonEl.textContent = `${nonCanon} Non-Canonical / PAM-Free`;
+        syncUI(canon, nonCanon);
+        return { canon, nonCanon };
+      }
+
+      function toggle() {
+        canonicalOnly = !canonicalOnly;
+        const counts = updateCounts(cachedHits);
+        if (cachedHits && cachedHits.length > 0) {
+          renderTableRows();
+          if (!canonicalOnly && !(typeof ResultMismatchSliderModule !== 'undefined' && ResultMismatchSliderModule.getCap() < 5)) {
+            const tableCountBadge = document.getElementById('tableCountBadge');
+            if (tableCountBadge) tableCountBadge.textContent = `${cachedHits.length} hits`;
+          }
+        }
+        showToast(canonicalOnly
+          ? `Canonical NGG triage active: hiding ${counts.nonCanon} non-canonical/PAM-free hit(s)`
+          : `Revealing all ${counts.canon + counts.nonCanon} PAM & PAM-free candidate hits`);
+      }
+
+      return { isCanonicalOnly, isCanonicalHit, updateCounts, toggle };
+    })();
+
+    // ========================================================================
+    // MODULE 60: 50+ CHAR COMMIT & SYNC GUARD PANEL
+    // ========================================================================
+    const CommitGuardPanelModule = (() => {
+      const CHECK_KEY = 'geneweaver_commit_guard_panel_v1';
+      let isOpen = false;
+      const FILES = ['index.html', 'app/static/index.html', 'docs/index.html'];
+
+      const FEATURES = [
+        {
+          moduleName: 'PolyTTerminationModule',
+          title: 'Poly-T Termination Risk Flag',
+          commit: 'feat(polyt-check): flag consecutive thymine runs inside guide sequence',
+          check: () => typeof PolyTTerminationModule !== 'undefined'
+        },
+        {
+          moduleName: 'OffTargetCoordCopyModule',
+          title: 'Off-Target Coordinate Copy Chip',
+          commit: 'feat(coord-copy): add one-click locus coordinate copy action per result row',
+          check: () => typeof OffTargetCoordCopyModule !== 'undefined'
+        },
+        {
+          moduleName: 'CanonicalPamToggleModule',
+          title: 'PAM-Free Candidate Preview Toggle',
+          commit: 'feat(pam-toggle): toggle visibility of non-canonical PAM hits in table',
+          check: () => typeof CanonicalPamToggleModule !== 'undefined'
+        },
+        {
+          moduleName: 'CommitGuardPanelModule',
+          title: '50+ Char Commit & Sync Guard',
+          commit: 'feat(commit-guard): enforce fifty-plus character commits and remote sync check',
+          check: () => true
+        }
+      ];
+
+      const CHECKS = [
+        { id: 'email', label: 'Matching Git author email confirmed', detail: 'git config user.email → mattadinu9704637774@gmail.com' },
+        { id: 'push', label: 'Remote branch push verified on origin/main', detail: 'git branch --show-current ; git ls-remote origin refs/heads/main' }
+      ];
+
+      function copyText(str, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str).then(() => showToast(msg || 'Copied Git command!')).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = str;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(msg || 'Copied Git command!');
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(msg || 'Copied Git command!');
+        }
+      }
+
+      function checkLiveLength(val) {
+        const badge = document.getElementById('commitGuardLiveLenBadge');
+        if (!badge) return;
+        const len = (val || '').trim().length;
+        const ok = len >= 50;
+        badge.className = ok
+          ? 'px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+          : 'px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        badge.textContent = `${len} / 50 chars (${ok ? 'PASS' : `NEED +${50 - len}`})`;
+      }
+
+      function getChecks() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); } catch (e) { return {}; }
+      }
+
+      function toggleCheck(id) {
+        const cur = getChecks();
+        cur[id] = !cur[id];
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(cur)); } catch (e) {}
+        render();
+      }
+
+      function render() {
+        const modEl = document.getElementById('commitGuardModules');
+        const cmdsEl = document.getElementById('commitGuardCmds');
+        const chkEl = document.getElementById('commitGuardChecklist');
+        const badgeEl = document.getElementById('commitGuardBadge');
+        const liveInput = document.getElementById('commitGuardMsgInput');
+
+        if (liveInput) checkLiveLength(liveInput.value);
+
+        let activeCount = 0;
+        if (modEl) {
+          modEl.innerHTML = '';
+          FEATURES.forEach(item => {
+            const active = Boolean(item.check());
+            if (active) activeCount++;
+            const pill = document.createElement('span');
+            pill.className = active
+              ? 'px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center space-x-1'
+              : 'px-2 py-0.5 rounded bg-slate-950 text-slate-500 border border-slate-800';
+            pill.innerHTML = `<i class="fa-solid ${active ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark'} text-[9px]"></i><span>${item.moduleName}</span>`;
+            modEl.appendChild(pill);
+          });
+        }
+
+        if (badgeEl) badgeEl.textContent = `${activeCount}/${FEATURES.length} Modules Active`;
+
+        if (cmdsEl) {
+          cmdsEl.innerHTML = '';
+          const filesArg = FILES.join(' ');
+          FEATURES.forEach((item, idx) => {
+            const cmd = `git add ${filesArg} ; git commit -m "${item.commit}" ; git push origin main`;
+            const len = item.commit.length;
+            const pass = len >= 50;
+            const card = document.createElement('div');
+            card.className = 'p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1';
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center space-x-1.5">
+                  <span class="text-[11px] font-bold text-white">${idx + 1}. ${item.title}</span>
+                  <span class="px-1.5 py-0.2 rounded font-mono text-[9px] font-bold border ${pass ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}">${len} chars (${pass ? '50+ OK' : '<50'})</span>
+                </div>
+                <button type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-slate-700 text-[10px] font-bold transition shrink-0">
+                  Copy Git Cmd
+                </button>
+              </div>
+              <div class="text-[10px] font-mono text-dna-cyan">${item.commit}</div>
+              <div class="text-[10px] font-mono text-slate-400 truncate" title="${cmd}">${cmd}</div>
+            `;
+            card.querySelector('button').onclick = () => copyText(cmd, `Copied ${len}-char Git command for ${item.title}`);
+            cmdsEl.appendChild(card);
+          });
+        }
+
+        if (chkEl) {
+          const saved = getChecks();
+          chkEl.innerHTML = '';
+          CHECKS.forEach(item => {
+            const done = Boolean(saved[item.id]);
+            const row = document.createElement('label');
+            row.className = 'flex items-start justify-between gap-2 p-2 rounded-lg bg-slate-900/70 border border-slate-800 hover:border-slate-700 cursor-pointer transition';
+            row.innerHTML = `
+              <div class="flex items-start space-x-2">
+                <input type="checkbox" ${done ? 'checked' : ''} class="mt-0.5 rounded bg-slate-950 border-slate-700 text-emerald-500" />
+                <div>
+                  <div class="${done ? 'line-through text-slate-500' : 'text-slate-200 font-medium'}">${item.label}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${item.detail}</div>
+                </div>
+              </div>
+              <span class="text-[9px] px-1.5 py-0.2 rounded font-mono ${done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'}">${done ? 'VERIFIED' : 'CHECK'}</span>
+            `;
+            row.querySelector('input').onchange = () => toggleCheck(item.id);
+            chkEl.appendChild(row);
+          });
+        }
+      }
+
+      function toggle() {
+        const body = document.getElementById('commitGuardBody');
+        const icon = document.getElementById('commitGuardToggleIcon');
+        const text = document.getElementById('commitGuardToggleText');
+        if (!body) return;
+        isOpen = !isOpen;
+        if (isOpen) {
+          render();
+          body.classList.remove('hidden');
+          if (icon) icon.classList.add('rotate-180');
+          if (text) text.textContent = 'Close Commit Guard';
+        } else {
+          body.classList.add('hidden');
+          if (icon) icon.classList.remove('rotate-180');
+          if (text) text.textContent = 'Open Commit Guard';
+        }
+      }
+
+      function copyVerifyCli() {
+        copyText('git config user.email ; git branch --show-current ; git status -sb ; git ls-remote origin refs/heads/main', 'Copied author email & remote branch push verification CLI!');
+      }
+
+      return { checkLiveLength, render, toggle, copyVerifyCli };
     })();
 </script>
   <!-- Feature 4: Local "Recent Runs" Comparison Drawer Backdrop -->
